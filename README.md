@@ -71,6 +71,54 @@ straight onto `<html>` (no flash). Palettes live at the top of
 [`app/globals.css`](app/globals.css); add one by copying a `[data-theme=…]`
 block, then adding its name to `THEMES` and a `.swatch[data-swatch=…]` rule.
 
+## Putting it online
+
+Local and hosted run the same code. The difference is four environment
+variables — with none of them set, you get the laptop version you already have.
+
+**1. A database that isn't a file on your laptop.** Vercel throws away its
+filesystem between requests, so `data/archive.db` can't live there.
+[Turso](https://turso.tech) is SQLite, so nothing about the queries changes, and
+it can swallow your existing file whole:
+
+```bash
+brew install tursodatabase/tap/turso
+turso auth signup
+turso db create ephemera --from-file data/archive.db
+turso db show ephemera --url          # -> DATABASE_URL
+turso db tokens create ephemera       # -> DATABASE_AUTH_TOKEN
+```
+
+That last step matters: `--from-file` uploads all your links with their original
+save dates, so the hosted archive opens up looking exactly like this one.
+
+**2. A key**, because there is no login. Any long random string:
+
+```bash
+openssl rand -hex 24
+```
+
+**3. Deploy.** Push this folder to a new GitHub repo, then import it at
+[vercel.com/new](https://vercel.com/new) — free tier, no card. Before the first
+deploy, add four Environment Variables: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
+`ARCHIVE_KEY`, and optionally `PUBLIC_READS=1` if you ever want the archive
+readable by anyone (writing always needs the key). You choose the subdomain, so
+it can be `ephemera.vercel.app`. A custom domain can be attached later from the
+same settings page without touching the code.
+
+**4. Point the extension at it.** In [`extension/background.js`](extension/background.js),
+set `API` to your new URL and `KEY` to the same string as `ARCHIVE_KEY`, change
+the `host_permissions` line in `manifest.json` to match, then hit ↻ on the
+extension card in `chrome://extensions`.
+
+Then open the site on your phone, type the key once, and it stays unlocked.
+
+Re-running the local scripts against the hosted archive works too:
+
+```bash
+DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… npm run enrich
+```
+
 ## What's where
 
 ```
@@ -80,19 +128,24 @@ app/ThemePicker.js     the colour dot in the masthead
 app/add/               the add form
 app/api/save/route.js  POST a url -> fetch its title -> store it
 app/api/update/        favorite / to-read / note / tag edits
+app/unlock/            where a locked archive asks for its key
 app/globals.css        every color and font decision, in one file
-lib/db.js              all database access — the only file that changes when we host it
+lib/db.js              all database access — local file or hosted, same code
+lib/auth.js            the one secret, checked as a header or a cookie
 lib/meta.js            fetching a page and reading its title/description
+proxy.js               keeps the pages private when a key is set
 scripts/               import + enrich
 extension/             the Chrome extension (load unpacked)
-data/archive.db        your archive (SQLite, gitignored)
+data/archive.db        your archive when it's local (SQLite, gitignored)
 ```
 
 ## Notes
 
 - Storage is a single SQLite file at `data/archive.db`. Back it up by copying it.
-- The extension talks to `http://localhost:3000`, so saves only work while
-  `npm run dev` is running. Hosting it fixes that — and needs a key on the save
-  endpoint first (there's no login; it's a one-person app).
+- Until it's hosted, the extension talks to `http://localhost:3000`, so saves
+  only work while `npm run dev` is running.
+- There is no login, just `ARCHIVE_KEY`. Leave it unset and nothing is locked;
+  set it and the archive is private until a browser unlocks once or a request
+  carries the key. Never commit it — `.env*` is gitignored.
 - Site icons come from Google's public favicon service; everything else is local.
 - Nothing here costs money and nothing calls an AI API.

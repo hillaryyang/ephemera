@@ -8,7 +8,7 @@ import { NextResponse } from 'next/server';
 const KEY = process.env.ARCHIVE_KEY || null;
 const PUBLIC_READS = process.env.PUBLIC_READS === '1';
 
-export function middleware(request) {
+export function proxy(request) {
   if (!KEY || PUBLIC_READS) return NextResponse.next();
 
   const { pathname } = request.nextUrl;
