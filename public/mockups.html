@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>edit panel — three ways</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #171717; --muted: #9a9a97;
+    --faint: #f0efec; --chip: #f4f3f0; --highlight: #fdf0a4;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+  .intro { font-family: var(--serif); font-style: italic; color: var(--muted); margin: 0 0 2.5rem; }
+
+  .variant { margin-bottom: 3.5rem; }
+  .variant-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.1rem; }
+  .variant-label b { color: var(--ink); font-weight: 600; margin-right: 0.4rem; }
+
+  /* the fake feed row above each panel, for context */
+  .row { display: flex; gap: 0.7rem; align-items: flex-start; padding-bottom: 0.15rem; }
+  .row img { width: 18px; height: 18px; border-radius: 4px; margin-top: 4px; }
+  .rt { font-size: 0.98rem; font-weight: 600; line-height: 1.45; }
+  .rt small { font-weight: 400; font-size: 0.8rem; color: var(--muted); margin-left: 0.5rem; }
+  .rm { color: var(--muted); font-size: 0.78rem; margin-top: 0.1rem; }
+
+  svg { display: inline-block; vertical-align: -2px; }
+
+  /* ============ A · margin note — no box at all ============ */
+  .a-panel {
+    margin: 0.7rem 0 0 0.35rem;
+    border-left: 3px solid var(--highlight);
+    padding: 0.35rem 0 0.4rem 1.05rem;
+    position: relative;
+  }
+  .a-close { position: absolute; top: 0.1rem; right: 0; color: #c8c8c4; cursor: pointer; }
+  .a-thoughts {
+    font-family: var(--serif); font-style: italic; font-size: 0.98rem;
+    line-height: 1.7; color: var(--ink); min-height: 2.2rem; max-width: 92%;
+  }
+  .a-thoughts .ph { color: #c2c2be; }
+  .a-tags { margin-top: 0.7rem; font-size: 0.82rem; color: #6f6f6a; }
+  .a-tags span { border-bottom: 1px dotted #b9b7b1; margin-right: 0.85rem; padding-bottom: 1px; }
+  .a-tags .plus { color: var(--muted); border-bottom-style: dashed; }
+  .a-foot {
+    display: flex; align-items: baseline; gap: 1.1rem;
+    margin-top: 0.85rem; font-size: 0.82rem;
+  }
+  .a-trash { color: #c2c2be; margin-right: auto; }
+  .a-toread { color: var(--muted); }
+  .a-toread.on { background: var(--highlight); padding: 0.05rem 0.35rem; border-radius: 2px; color: var(--ink); }
+  .a-done { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--highlight); padding-bottom: 1px; }
+
+  /* ============ B · ink & highlighter — geometric, no violet ============ */
+  .b-panel {
+    margin-top: 0.7rem; background: #faf9f6;
+    border: 1px solid #eceae4; border-radius: 8px;
+    padding: 0.8rem 0.95rem 0.9rem;
+  }
+  .b-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
+  .b-label { font-size: 0.72rem; color: var(--muted); }
+  .b-close { color: var(--muted); }
+  .b-thoughts {
+    font-size: 0.9rem; line-height: 1.6; padding: 0.3rem 0.1rem 0.5rem;
+    border-bottom: 1px solid #e0ddd5; color: var(--ink); min-height: 2.4rem;
+  }
+  .b-thoughts .ph { color: #b5b3ae; }
+  .b-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+  .b-chip {
+    font-size: 0.75rem; color: #55534e; background: #fff;
+    border: 1px solid #e5e2da; border-radius: 4px; padding: 0.18rem 0.55rem;
+  }
+  .b-chip .x { color: #b9b7b1; margin-left: 0.3rem; }
+  .b-add {
+    font-size: 0.75rem; color: var(--muted); background: transparent;
+    border: 1px dashed #d5d3cc; border-radius: 4px; padding: 0.18rem 0.55rem;
+  }
+  .b-foot { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.9rem; }
+  .b-trash { color: #b5b3ae; margin-right: auto; }
+  .b-check { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: #55534e; }
+  .b-box {
+    width: 14px; height: 14px; border: 1.5px solid #c9c7c0; border-radius: 3px;
+    display: inline-grid; place-items: center;
+  }
+  .b-box.on { background: var(--highlight); border-color: #e8d873; color: var(--ink); font-size: 10px; font-weight: 700; }
+  .b-save {
+    font-size: 0.82rem; font-weight: 600; color: #fff; background: var(--ink);
+    border-radius: 4px; padding: 0.35rem 1rem; letter-spacing: 0.01em;
+  }
+
+  /* ============ C · index card — ruled paper ============ */
+  .c-panel {
+    margin-top: 0.75rem; position: relative;
+    background:
+      linear-gradient(to bottom, transparent 0, transparent 2.1rem, #f6d9d9 2.1rem, #f6d9d9 calc(2.1rem + 1px), transparent calc(2.1rem + 1px)),
+      repeating-linear-gradient(to bottom, #ffffff 0, #ffffff 27px, #e8eef6 27px, #e8eef6 28px);
+    border: 1px solid #e8e5df; border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 10px 24px rgba(0,0,0,0.06);
+    padding: 0.5rem 1rem 0.9rem;
+  }
+  .c-head { display: flex; justify-content: space-between; align-items: baseline; height: 1.6rem; }
+  .c-label { font-family: var(--serif); font-style: italic; font-size: 0.85rem; color: #b48a8a; }
+  .c-close { color: #c8c8c4; }
+  .c-thoughts {
+    font-family: var(--serif); font-size: 0.95rem; line-height: 28px;
+    min-height: 56px; color: #2b2b33; margin-top: 0.45rem;
+  }
+  .c-thoughts .ph { color: #b9bfd0; font-style: italic; }
+  .c-line { display: flex; align-items: baseline; gap: 1rem; line-height: 28px; }
+  .c-tags { font-size: 0.82rem; color: #4a5470; }
+  .c-tags span { border-bottom: 1px dotted #9aa5c0; margin-right: 0.8rem; }
+  .c-tags .plus { color: #9aa5c0; }
+  .c-foot { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.4rem; }
+  .c-trash { color: #c2c2be; margin-right: auto; }
+  .c-stamp {
+    font-size: 0.6rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    border: 1.5px solid currentColor; border-radius: 3px; padding: 0.22rem 0.5rem;
+  }
+  .c-toread { color: #c05252; transform: rotate(-2deg); opacity: 0.85; }
+  .c-file { color: var(--ink); transform: rotate(1deg); }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="intro">the edit panel, three ways — pick one, or point at the pieces you like</p>
+
+  <!-- ============ A ============ -->
+  <section class="variant">
+    <p class="variant-label"><b>A · margin note</b> no box, no card — you write directly on the page, set off by one yellow rule</p>
+    <div class="row">
+      <img src="https://www.google.com/s2/favicons?domain=thebolditalic.com&sz=64" alt="">
+      <div>
+        <div class="rt">The Three Bay Areas <small>thebolditalic.com</small></div>
+        <div class="rm">Aug 6</div>
+      </div>
+    </div>
+    <div class="a-panel">
+      <span class="a-close">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </span>
+      <div class="a-thoughts">the exact essay to send anyone who conflates SF with the peninsula</div>
+      <div class="a-tags">
+        <span>bay area</span><span>essays</span><span class="plus">+ tag</span>
+      </div>
+      <div class="a-foot">
+        <span class="a-trash">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </span>
+        <span class="a-toread on">to read</span>
+        <span class="a-done">done</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ B ============ -->
+  <section class="variant">
+    <p class="variant-label"><b>B · ink &amp; highlighter</b> square-ish geometry, black save, yellow checkbox — zero violet, thoughts on a hairline</p>
+    <div class="row">
+      <img src="https://www.google.com/s2/favicons?domain=thebolditalic.com&sz=64" alt="">
+      <div>
+        <div class="rt">The Three Bay Areas <small>thebolditalic.com</small></div>
+        <div class="rm">Aug 6</div>
+      </div>
+    </div>
+    <div class="b-panel">
+      <div class="b-head">
+        <span class="b-label">edit</span>
+        <span class="b-close">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </span>
+      </div>
+      <div class="b-thoughts">the exact essay to send anyone who conflates SF with the peninsula</div>
+      <div class="b-tags">
+        <span class="b-chip">bay area <span class="x">×</span></span>
+        <span class="b-chip">essays <span class="x">×</span></span>
+        <span class="b-add">+ tag</span>
+      </div>
+      <div class="b-foot">
+        <span class="b-trash">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </span>
+        <span class="b-check"><span class="b-box on">✓</span> to read</span>
+        <span class="b-save">save</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ C ============ -->
+  <section class="variant">
+    <p class="variant-label"><b>C · index card</b> ruled paper, serif thoughts on the lines, stamp-style buttons — the archive fantasy, Date&nbsp;Due energy</p>
+    <div class="row">
+      <img src="https://www.google.com/s2/favicons?domain=thebolditalic.com&sz=64" alt="">
+      <div>
+        <div class="rt">The Three Bay Areas <small>thebolditalic.com</small></div>
+        <div class="rm">Aug 6</div>
+      </div>
+    </div>
+    <div class="c-panel">
+      <div class="c-head">
+        <span class="c-label">notes</span>
+        <span class="c-close">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </span>
+      </div>
+      <div class="c-thoughts">the exact essay to send anyone who conflates SF with the peninsula</div>
+      <div class="c-line">
+        <span class="c-tags"><span>bay area</span><span>essays</span><span class="plus">+ tag</span></span>
+      </div>
+      <div class="c-foot">
+        <span class="c-trash">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </span>
+        <span class="c-stamp c-toread">to read</span>
+        <span class="c-stamp c-file">file</span>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
