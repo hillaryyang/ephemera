@@ -4,7 +4,7 @@
   "version": "0.2",
   "description": "Save pages and highlights to your archive.",
   "background": { "service_worker": "background.js" },
-  "permissions": [],
+  "permissions": ["contextMenus"],
   "host_permissions": ["http://localhost:3000/*", "https://efemera.vercel.app/*"],
   "content_scripts": [
     {

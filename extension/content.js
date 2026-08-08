@@ -32,20 +32,21 @@ function showPill(rect, text) {
 
   pill.addEventListener('click', async () => {
     pill.textContent = 'saving…';
-    let ok = false;
+    let reply;
     try {
-      ok = await chrome.runtime.sendMessage({
+      reply = await chrome.runtime.sendMessage({
         type: 'save',
         url: location.href,
         title: document.title,
         quote: text,
       });
-    } catch {
-      ok = false;
+    } catch (err) {
+      reply = { ok: false, why: String(err?.message ?? err) };
     }
     if (pill) {
-      pill.textContent = ok ? '✓ saved' : 'not running?';
-      setTimeout(hidePill, 1100);
+      pill.textContent = reply?.ok ? '✓ saved' : "didn't save";
+      pill.title = reply?.why ?? '';
+      setTimeout(hidePill, reply?.ok ? 1100 : 2200);
     }
   });
 

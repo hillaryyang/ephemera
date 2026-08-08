@@ -43,12 +43,21 @@ pulling new extension code.)
 Then, anywhere on the web (while the archive is running):
 
 - **Select text → a small "Save to Ephemera" pill appears → click it.** The
-  page is saved and your selection becomes a yellow-marked note.
+  page is saved and your selection becomes its yellow-marked quote.
 - **Click the toolbar button** to save the current page.
+- **Right-click** → "Save to Ephemera" or "Save to 'To read'". On a link it
+  saves the link; on selected text it saves the page with that quote.
 - **Alt+S** saves the page; **Alt+R** saves it to "To read"
   (customize at `chrome://extensions/shortcuts`).
 
 Saving the same page again appends the new highlight under the old one.
+
+**When a save fails,** the toolbar icon shows a red `!` — hover it and the
+tooltip says why (no key, archive unreachable, or a page Chrome won't let
+extensions read, like `chrome://` tabs and the new-tab page). For the full
+story, open `chrome://extensions`, click **service worker** on the Ephemera
+card, and read the console. After editing anything in `extension/`, hit ↻ on
+that card — a stale service worker is the usual reason a fix doesn't take.
 
 ## Organizing
 
