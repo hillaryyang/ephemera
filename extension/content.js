@@ -38,7 +38,7 @@ function showPill(rect, text) {
         type: 'save',
         url: location.href,
         title: document.title,
-        note: text,
+        quote: text,
       });
     } catch {
       ok = false;

@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import TagPicker from './TagPicker.js';
 import { TrashIcon, CloseIcon, BookmarkIcon } from './icons.js';
 
-export default function LinkActions({ id, favorite, toRead, note, tags, allTags }) {
+export default function LinkActions({ id, favorite, toRead, note, quote, tags, allTags }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [thoughts, setThoughts] = useState('');
+  const [quoteText, setQuoteText] = useState('');
   const [tagList, setTagList] = useState([]);
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,14 +30,17 @@ export default function LinkActions({ id, favorite, toRead, note, tags, allTags 
 
   function openEditor() {
     setThoughts(note ?? '');
+    setQuoteText(quote ?? '');
     setTagList((tags ?? '').split(',').filter(Boolean));
-    setArmed(false);
     setEditing(true);
   }
 
   return (
     <>
-      <span className={editing ? 'row-actions open' : 'row-actions'}>
+      <span
+        className={editing ? 'row-actions open' : 'row-actions'}
+        onMouseLeave={() => setArmed(false)}
+      >
         <button
           type="button"
           disabled={busy}
@@ -64,6 +68,17 @@ export default function LinkActions({ id, favorite, toRead, note, tags, allTags 
         >
           edit
         </button>
+        {/* delete lives right here — first click asks, second click means it */}
+        <button
+          type="button"
+          disabled={busy}
+          className={armed ? 'trash armed' : 'trash'}
+          title="delete this link"
+          onClick={() => (armed ? post('/api/delete', { id }) : setArmed(true))}
+        >
+          <TrashIcon />
+          {armed && 'delete?'}
+        </button>
       </span>
 
       {editing && (
@@ -84,10 +99,22 @@ export default function LinkActions({ id, favorite, toRead, note, tags, allTags 
             <CloseIcon />
           </button>
 
+          {/* the highlight came from the page — editable, and emptying it
+             removes it entirely. Your own notes live in the field below. */}
+          {quote ? (
+            <textarea
+              className="panel-quote"
+              aria-label="highlight from the page"
+              value={quoteText}
+              onChange={(e) => setQuoteText(e.target.value)}
+              rows={1}
+            />
+          ) : null}
+
           <textarea
             className="thoughts"
             autoFocus
-            aria-label="thoughts"
+            aria-label="your notes"
             value={thoughts}
             onChange={(e) => setThoughts(e.target.value)}
             rows={1}
@@ -98,24 +125,12 @@ export default function LinkActions({ id, favorite, toRead, note, tags, allTags 
           <div className="panel-foot">
             <button
               type="button"
-              className={armed ? 'trash armed' : 'trash'}
-              disabled={busy}
-              title="delete this link"
-              onClick={() => (armed ? post('/api/delete', { id }) : setArmed(true))}
-            >
-              <TrashIcon />
-              {armed && 'delete?'}
-            </button>
-            <button
-              type="button"
               className="done"
               disabled={busy}
               onClick={async () => {
-                await post('/api/update', {
-                  id,
-                  note: thoughts,
-                  tags: tagList.join(','),
-                });
+                const body = { id, note: thoughts, tags: tagList.join(',') };
+                if (quote) body.quote = quoteText;
+                await post('/api/update', body);
                 setEditing(false);
               }}
             >

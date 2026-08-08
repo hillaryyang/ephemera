@@ -169,17 +169,25 @@ export default async function Feed({ searchParams }) {
                     favorite={link.favorite}
                     toRead={link.to_read}
                     note={link.note}
+                    quote={link.quote}
                     tags={link.tags}
                     allTags={tagOptions}
                   />
                 </div>
-                {link.note
-                  ? link.note.split(/\n{2,}/).map((paragraph, i) => (
-                      <p className="note" key={i}>
-                        <mark>{paragraph}</mark>
-                      </p>
-                    ))
-                  : null}
+                {/* the site's words, marker-yellow, at most a few lines */}
+                {link.quote ? (
+                  <p className="quote">
+                    <mark>{link.quote.split(/\s*\n+\s*/).join('   ')}</mark>
+                  </p>
+                ) : null}
+                {/* your words, a margin note */}
+                {link.note ? (
+                  <div className="mynote">
+                    {link.note.split(/\n{2,}/).map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </li>
           ))}
@@ -197,6 +205,12 @@ export default async function Feed({ searchParams }) {
           <span>{page > 1 && <a href={href({ q, tag, shelf, page: page - 1 })}>← back</a>}</span>
           <span className="pager-where">
             {page} / {lastPage}
+            {page > 1 && (
+              <>
+                {' · '}
+                <a href={href({ q, tag, shelf })}>newest</a>
+              </>
+            )}
           </span>
           <span>{page < lastPage && <a href={href({ q, tag, shelf, page: page + 1 })}>next →</a>}</span>
         </nav>

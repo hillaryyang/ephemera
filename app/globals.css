@@ -203,6 +203,16 @@ ul.links li:hover .row-actions button.flag.on,
 .mark.close { position: absolute; top: 0; right: 0; }
 .mark.close:hover { color: var(--ink); }
 
+/* the highlight, editable in place — still wearing its marker */
+.panel-quote {
+  display: block; width: 100%; max-width: 88%;
+  border: 0; margin: 0; padding: 0.15rem 0.4rem;
+  background: var(--highlight-soft); border-radius: 3px;
+  font: inherit; font-size: 0.88rem; line-height: 1.6; color: var(--ink);
+  resize: none; field-sizing: content; min-height: 1.4rem;
+}
+.panel-quote:focus { outline: none; background: var(--highlight); }
+
 .thoughts {
   display: block; width: 100%; max-width: 88%;
   border: 0; background: transparent; padding: 0; margin: 0;
@@ -231,15 +241,18 @@ ul.links li:hover .row-actions button.flag.on,
 }
 .add-tag:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
-.panel-foot { display: flex; align-items: baseline; }
+.panel-foot { display: flex; align-items: baseline; justify-content: flex-end; }
+/* the trash rides with the row actions; first click arms it */
 .trash {
   display: inline-flex; align-items: center; gap: 0.35rem;
-  margin-right: auto; padding: 2px; border: 0; border-radius: 5px;
+  padding: 2px; border: 0; border-radius: 5px;
   background: none; color: #c8c8c4; cursor: pointer;
   font: inherit; font-size: 0.78rem; line-height: 1;
 }
 .trash:hover { color: var(--accent); }
 .trash.armed { color: #fff; background: var(--accent); padding: 3px 9px; }
+.row-actions button.trash.armed { color: #fff; opacity: 1; }
+.row-actions button.trash.armed:hover { color: #fff; }
 .done {
   border: 0; background: none; padding: 0 0 1px; cursor: pointer;
   font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--ink);
@@ -274,12 +287,29 @@ ul.links li:hover .row-actions button.flag.on,
 .tag-option.create { color: var(--accent); }
 .tag-empty { font-size: 0.78rem; color: var(--muted); padding: 0.3rem 0.55rem; }
 
-.note { margin: 0.45rem 0 0; font-size: 0.9rem; line-height: 1.75; }
-.note mark {
+/* while the panel is open it owns the quote — don't show it twice */
+.meta:has(.edit-panel) ~ .quote,
+.meta:has(.edit-panel) ~ .mynote { display: none; }
+
+/* the site's words — marker-yellow, clipped to a few lines */
+.quote {
+  margin: 0.45rem 0 0; font-size: 0.9rem; line-height: 1.75;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quote mark {
   background: var(--highlight); color: inherit;
   padding: 0.12em 0.3em; border-radius: 3px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
+
+/* your words — a margin note against a quiet rule */
+.mynote {
+  margin: 0.5rem 0 0; padding-left: 0.8rem;
+  border-left: 2px solid var(--accent-soft);
+}
+.mynote p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
+.mynote p + p { margin-top: 0.4rem; }
 
 .empty { color: var(--muted); padding: 2rem 0; }
 

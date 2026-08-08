@@ -31,6 +31,7 @@ export async function POST(request) {
     description: meta.description ?? null,
     site: hostname(url),
     note: body.note?.trim() || null,
+    quote: body.quote?.trim() || null,
     tags: body.tags,
     to_read: body.to_read ? 1 : 0,
     source: body.source ?? 'manual',

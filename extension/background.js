@@ -8,7 +8,7 @@ try {
 }
 const { api: API = 'http://localhost:3000', key: KEY = '' } = self.ARCHIVE ?? {};
 
-async function save({ url, title, note = null, to_read = 0 }) {
+async function save({ url, title, quote = null, to_read = 0 }) {
   if (!url?.startsWith('http')) return false;
   try {
     const res = await fetch(`${API}/api/save`, {
@@ -17,7 +17,7 @@ async function save({ url, title, note = null, to_read = 0 }) {
         'content-type': 'application/json',
         ...(KEY ? { 'x-archive-key': KEY } : {}),
       },
-      body: JSON.stringify({ url, title, note, to_read, source: 'extension' }),
+      body: JSON.stringify({ url, title, quote, to_read, source: 'extension' }),
     });
     return res.ok;
   } catch {
