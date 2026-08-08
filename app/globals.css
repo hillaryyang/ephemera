@@ -121,11 +121,11 @@ a { color: inherit; text-decoration: none; }
 .filterline a { color: var(--accent); }
 
 /* ── the tag rail ──────────────────────────────────────────────────
-   Lives in the left margin beside the feed, pinned while you scroll.
-   Below 1120px there's no margin to live in, so it steps aside; every
-   row still carries its own tags. */
+   A little grid of tag chips, same shape they wear on a row. Pinned in
+   the left margin when there's margin to spare; when there isn't, it
+   settles into the page under the search and keeps every tag. */
 .tag-rail {
-  position: fixed; top: 3.25rem; width: 11.5rem;
+  position: fixed; top: 3.25rem; width: 12rem;
   right: calc(50% + 22rem + 2rem);
   max-height: calc(100vh - 6rem); overflow-y: auto;
   font-size: 0.82rem;
@@ -140,25 +140,28 @@ a { color: inherit; text-decoration: none; }
 .rail-filter:focus { outline: none; border-bottom-color: var(--accent); }
 .rail-filter::-webkit-search-cancel-button { -webkit-appearance: none; }
 
-.tag-rail ul { list-style: none; margin: 0; padding: 0; }
-.tag-rail li { margin: 0 0 0.1rem; }
-.tag-rail a {
-  display: flex; align-items: baseline; gap: 0.5rem;
-  padding: 0.12rem 0; color: var(--muted);
+.tag-rail ul {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.3rem;
 }
-.tag-rail a:hover { color: var(--ink); }
-.tag-rail a.on { color: var(--accent); font-weight: 500; }
-.rail-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rail-count { margin-left: auto; font-size: 0.72rem; opacity: 0.65; }
-.rail-empty { color: var(--muted); padding: 0.12rem 0; }
+.tag-rail li { margin: 0; }
+.tag-rail a.tag { display: inline-block; }
+.tag-rail a.tag.on { background: var(--highlight); color: var(--ink); }
+.rail-empty { color: var(--muted); font-size: 0.78rem; }
 .rail-clear {
-  display: inline-block; margin-top: 0.7rem; color: var(--muted);
+  display: inline-block; margin-top: 0.75rem; color: var(--muted);
+  font-size: 0.78rem;
   border-bottom: 1px solid var(--faint); padding-bottom: 1px;
 }
 .rail-clear:hover { color: var(--ink); border-bottom-color: var(--accent); }
 
+/* no margin to live in — come inside and sit above the feed */
 @media (max-width: 1120px) {
-  .tag-rail { display: none; }
+  .tag-rail {
+    position: static; width: auto; max-height: none; overflow: visible;
+    margin: -1.25rem 0 1.75rem;
+  }
+  .rail-filter { max-width: 9rem; margin-bottom: 0.6rem; }
 }
 
 /* the feed */

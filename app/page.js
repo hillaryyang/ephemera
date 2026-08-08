@@ -64,7 +64,6 @@ export default async function Feed({ searchParams }) {
     : await listLinks({ q, tag, shelf, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
   const lastPage = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const tagOptions = await allTags();
-  const tagNames = tagOptions.map((t) => t.tag);
 
   return (
     <>
@@ -78,8 +77,6 @@ export default async function Feed({ searchParams }) {
           <ThemePicker />
         </nav>
       </header>
-
-      {!random && <TagRail tags={tagOptions} active={tag} shelf={shelf} />}
 
       {!random && (
         <>
@@ -106,6 +103,8 @@ export default async function Feed({ searchParams }) {
             {shelf && <input type="hidden" name="shelf" value={shelf} />}
             {tag && <input type="hidden" name="tag" value={tag} />}
           </form>
+
+          <TagRail tags={tagOptions} active={tag} shelf={shelf} />
         </>
       )}
 
@@ -175,7 +174,7 @@ export default async function Feed({ searchParams }) {
                     note={link.note}
                     quote={link.quote}
                     tags={link.tags}
-                    allTags={tagNames}
+                    allTags={tagOptions}
                   />
                 </div>
                 {/* the site's words, marker-yellow, at most a few lines */}

@@ -8,7 +8,7 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
   const [filter, setFilter] = useState('');
 
   const needle = filter.trim().toLowerCase();
-  const shown = needle ? tags.filter((t) => t.tag.includes(needle)) : tags;
+  const shown = needle ? tags.filter((t) => t.includes(needle)) : tags;
 
   function href(tag) {
     const params = new URLSearchParams();
@@ -31,11 +31,10 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
         aria-label="filter tags"
       />
       <ul>
-        {shown.map(({ tag, count }) => (
+        {shown.map((tag) => (
           <li key={tag}>
-            <a className={tag === active ? 'on' : undefined} href={href(tag)}>
-              <span className="rail-tag">{tag}</span>
-              <span className="rail-count">{count}</span>
+            <a className={tag === active ? 'tag on' : 'tag'} href={href(tag)}>
+              {tag}
             </a>
           </li>
         ))}
