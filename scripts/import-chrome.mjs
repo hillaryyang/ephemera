@@ -27,19 +27,23 @@ function chromeTimeToISO(value) {
 }
 
 // Folders that mean "reading status", not "subject" — they become the
-// to-read flag instead of a tag.
+// to-read flag instead of a tag. A status folder anywhere in the trail
+// counts: "要看的 / books" is still to-read, tagged "books".
 const TO_READ_FOLDERS = new Set(['to read', '要看的']);
+const ROOT_FOLDERS = new Set(['bookmarks bar', 'other bookmarks', 'mobile bookmarks']);
 
 function walk(node, trail, out) {
   if (node.type === 'url' && node.url?.startsWith('http')) {
-    const leaf = trail.at(-1)?.toLowerCase() ?? null;
-    const isToRead = leaf ? TO_READ_FOLDERS.has(leaf) : false;
+    const subject = trail
+      .filter((f) => !ROOT_FOLDERS.has(f.toLowerCase()) && !TO_READ_FOLDERS.has(f.toLowerCase()))
+      .at(-1)
+      ?.toLowerCase() ?? null;
     out.push({
       url: node.url,
       title: node.name || null,
       folder: trail.join(' / ') || null,
-      tags: leaf && leaf !== 'bookmarks bar' && !isToRead ? leaf : null,
-      to_read: isToRead ? 1 : 0,
+      tags: subject,
+      to_read: trail.some((f) => TO_READ_FOLDERS.has(f.toLowerCase())) ? 1 : 0,
       saved_at: chromeTimeToISO(node.date_added),
     });
     return;

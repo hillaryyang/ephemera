@@ -14,14 +14,6 @@ const SHELVES = [
   { key: 'toread', label: 'To read' },
 ];
 
-function monthLabel(key) {
-  const [year, month] = key.split('-');
-  return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
 /** "just now" → "3 mo ago"; the exact date lives in the hover title. */
 function timeAgo(iso) {
   const mins = Math.floor((Date.now() - new Date(iso)) / 60000);
@@ -60,17 +52,6 @@ function href({ q = '', tag = '', shelf = '', page = 1 } = {}) {
   return s ? `/?${s}` : '/';
 }
 
-/** Break the flat list into month runs, keeping the newest-first order. */
-function byMonth(links) {
-  const groups = [];
-  for (const link of links) {
-    const key = link.saved_at.slice(0, 7);
-    if (groups.at(-1)?.key !== key) groups.push({ key, items: [] });
-    groups.at(-1).items.push(link);
-  }
-  return groups;
-}
-
 export default async function Feed({ searchParams }) {
   const { q = '', tag = '', shelf = '', page: pageParam = '1', random = '' } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
@@ -82,7 +63,6 @@ export default async function Feed({ searchParams }) {
     : await listLinks({ q, tag, shelf, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
   const lastPage = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const tagOptions = await allTags();
-  const thisMonth = new Date().toISOString().slice(0, 7);
 
   return (
     <>
@@ -144,76 +124,66 @@ export default async function Feed({ searchParams }) {
           {q || tag ? 'Nothing matches that.' : 'Nothing here yet.'}
         </p>
       ) : (
-        byMonth(links).map((group, i) => (
-          <section key={group.key}>
-            {/* the current month needs no announcement */}
-            {group.key !== thisMonth && (
-              <h2 className={i === 0 && !random ? 'month first' : 'month'}>
-                {monthLabel(group.key)}
-              </h2>
-            )}
-            <ul className="links">
-              {group.items.map((link) => (
-                <li key={link.id}>
-                  {link.site ? (
-                    <img
-                      className="favicon"
-                      src={faviconUrl(link.site)}
-                      alt=""
-                      width="18"
-                      height="18"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="favicon favicon-blank" />
-                  )}
-                  <div className="entry">
-                    <div className="title">
-                      <a href={link.url} target="_blank" rel="noreferrer">
-                        {link.title || link.url}
+        <ul className="links">
+          {links.map((link) => (
+            <li key={link.id}>
+              {link.site ? (
+                <img
+                  className="favicon"
+                  src={faviconUrl(link.site)}
+                  alt=""
+                  width="18"
+                  height="18"
+                  loading="lazy"
+                />
+              ) : (
+                <span className="favicon favicon-blank" />
+              )}
+              <div className="entry">
+                <div className="title">
+                  <a href={link.url} target="_blank" rel="noreferrer">
+                    {link.title || link.url}
+                  </a>
+                  <a
+                    className="domain"
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {link.site}
+                  </a>
+                </div>
+                <div className="meta">
+                  <span title={exactDate(link.saved_at)}>{timeAgo(link.saved_at)}</span>
+                  {(link.tags ?? '')
+                    .split(',')
+                    .filter(Boolean)
+                    .map((t) => (
+                      <a key={t} className="tag" href={href({ tag: t, shelf })}>
+                        {t}
                       </a>
-                      <a
-                        className="domain"
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {link.site}
-                      </a>
-                    </div>
-                    <div className="meta">
-                      <span title={exactDate(link.saved_at)}>{timeAgo(link.saved_at)}</span>
-                      {(link.tags ?? '')
-                        .split(',')
-                        .filter(Boolean)
-                        .map((t) => (
-                          <a key={t} className="tag" href={href({ tag: t, shelf })}>
-                            {t}
-                          </a>
-                        ))}
-                      {link.status === 'dead' && <span className="dead">gone</span>}
-                      <LinkActions
-                        id={link.id}
-                        favorite={link.favorite}
-                        toRead={link.to_read}
-                        note={link.note}
-                        tags={link.tags}
-                        allTags={tagOptions}
-                      />
-                    </div>
-                    {link.note
-                      ? link.note.split(/\n{2,}/).map((paragraph, i) => (
-                          <p className="note" key={i}>
-                            <mark>{paragraph}</mark>
-                          </p>
-                        ))
-                      : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+                    ))}
+                  {link.status === 'dead' && <span className="dead">gone</span>}
+                  <LinkActions
+                    id={link.id}
+                    favorite={link.favorite}
+                    toRead={link.to_read}
+                    note={link.note}
+                    tags={link.tags}
+                    allTags={tagOptions}
+                  />
+                </div>
+                {link.note
+                  ? link.note.split(/\n{2,}/).map((paragraph, i) => (
+                      <p className="note" key={i}>
+                        <mark>{paragraph}</mark>
+                      </p>
+                    ))
+                  : null}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {random && links.length > 0 && (
