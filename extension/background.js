@@ -1,10 +1,12 @@
-// Where the archive lives. When it's hosted, change these two lines
-// (and the matching host_permissions line in manifest.json).
-//
-//   const API = 'https://ephemera-yours.vercel.app';
-//   const KEY = 'the same string you set as ARCHIVE_KEY on Vercel';
-const API = 'http://localhost:3000';
-const KEY = '';
+// Where the archive lives + its key come from config.js (gitignored).
+// First time: copy config.example.js to config.js and fill it in.
+// A hosted archive also needs its URL in manifest.json's host_permissions.
+try {
+  importScripts('config.js');
+} catch {
+  // no config.js yet — fall back to a local, keyless archive
+}
+const { api: API = 'http://localhost:3000', key: KEY = '' } = self.ARCHIVE ?? {};
 
 async function save({ url, title, note = null, to_read = 0 }) {
   if (!url?.startsWith('http')) return false;

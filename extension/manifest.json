@@ -5,11 +5,11 @@
   "description": "Save pages and highlights to your archive.",
   "background": { "service_worker": "background.js" },
   "permissions": [],
-  "host_permissions": ["http://localhost:3000/*"],
+  "host_permissions": ["http://localhost:3000/*", "https://efemera.vercel.app/*"],
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "exclude_matches": ["http://localhost:3000/*"],
+      "exclude_matches": ["http://localhost:3000/*", "https://efemera.vercel.app/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

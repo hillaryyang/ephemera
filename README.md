@@ -106,10 +106,12 @@ readable by anyone (writing always needs the key). You choose the subdomain, so
 it can be `ephemera.vercel.app`. A custom domain can be attached later from the
 same settings page without touching the code.
 
-**4. Point the extension at it.** In [`extension/background.js`](extension/background.js),
-set `API` to your new URL and `KEY` to the same string as `ARCHIVE_KEY`, change
-the `host_permissions` line in `manifest.json` to match, then hit ↻ on the
-extension card in `chrome://extensions`.
+**4. Point the extension at it.** Copy
+[`extension/config.example.js`](extension/config.example.js) to
+`extension/config.js` and fill in your URL (with `https://`) and your
+`ARCHIVE_KEY` — `config.js` is gitignored, so the key never touches git. Add
+your URL to `host_permissions` (and `exclude_matches`) in `manifest.json`, then
+hit ↻ on the extension card in `chrome://extensions`.
 
 Then open the site on your phone, type the key once, and it stays unlocked.
 
@@ -142,10 +144,11 @@ data/archive.db        your archive when it's local (SQLite, gitignored)
 ## Notes
 
 - Storage is a single SQLite file at `data/archive.db`. Back it up by copying it.
-- Until it's hosted, the extension talks to `http://localhost:3000`, so saves
-  only work while `npm run dev` is running.
+- Without a `config.js`, the extension talks to `http://localhost:3000`, so
+  saves only work while `npm run dev` is running.
 - There is no login, just `ARCHIVE_KEY`. Leave it unset and nothing is locked;
   set it and the archive is private until a browser unlocks once or a request
-  carries the key. Never commit it — `.env*` is gitignored.
+  carries the key. Never commit it — `.env*` and `extension/config.js` are
+  gitignored.
 - Site icons come from Google's public favicon service; everything else is local.
 - Nothing here costs money and nothing calls an AI API.
