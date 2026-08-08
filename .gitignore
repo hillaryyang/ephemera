@@ -3,7 +3,4 @@ node_modules/
 data/
 .DS_Store
 .env*
-
-# a separate project that happens to live in this folder
-waiting-room/
 !.env.example
