@@ -127,6 +127,7 @@ DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… npm run enrich
 app/page.js            the feed (shelves, months, pagination, random)
 app/LinkActions.js     the ★ / to read / edit controls on each row
 app/ThemePicker.js     the colour dot in the masthead
+app/TagRail.js         the searchable tag list in the left margin
 app/add/               the add form
 app/api/save/route.js  POST a url -> fetch its title -> store it
 app/api/update/        favorite / to-read / note / tag edits
@@ -144,6 +145,9 @@ data/archive.db        your archive when it's local (SQLite, gitignored)
 ## Notes
 
 - Storage is a single SQLite file at `data/archive.db`. Back it up by copying it.
+- Deleting is reversible: a link is stamped `deleted_at` and hidden, the row
+  offers "undo" for eight seconds, and saving the same URL again brings it
+  back. Rows binned more than 30 days ago are swept on the next delete.
 - Without a `config.js`, the extension talks to `http://localhost:3000`, so
   saves only work while `npm run dev` is running.
 - There is no login, just `ARCHIVE_KEY`. Leave it unset and nothing is locked;
