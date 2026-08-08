@@ -2,6 +2,7 @@ import { listLinks, countLinks, allTags, randomLink } from '../lib/db.js';
 import { SITE_NAME } from '../lib/config.js';
 import LinkActions from './LinkActions.js';
 import ThemePicker from './ThemePicker.js';
+import TagRail from './TagRail.js';
 import Again from './Again.js';
 
 export const dynamic = 'force-dynamic';
@@ -63,6 +64,7 @@ export default async function Feed({ searchParams }) {
     : await listLinks({ q, tag, shelf, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
   const lastPage = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const tagOptions = await allTags();
+  const tagNames = tagOptions.map((t) => t.tag);
 
   return (
     <>
@@ -76,6 +78,8 @@ export default async function Feed({ searchParams }) {
           <ThemePicker />
         </nav>
       </header>
+
+      {!random && <TagRail tags={tagOptions} active={tag} shelf={shelf} />}
 
       {!random && (
         <>
@@ -171,7 +175,7 @@ export default async function Feed({ searchParams }) {
                     note={link.note}
                     quote={link.quote}
                     tags={link.tags}
-                    allTags={tagOptions}
+                    allTags={tagNames}
                   />
                 </div>
                 {/* the site's words, marker-yellow, at most a few lines */}

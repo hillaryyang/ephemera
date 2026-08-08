@@ -120,6 +120,47 @@ a { color: inherit; text-decoration: none; }
 .filterline { color: var(--muted); font-size: 0.85rem; margin: -1rem 0 1.75rem; }
 .filterline a { color: var(--accent); }
 
+/* ── the tag rail ──────────────────────────────────────────────────
+   Lives in the left margin beside the feed, pinned while you scroll.
+   Below 1120px there's no margin to live in, so it steps aside; every
+   row still carries its own tags. */
+.tag-rail {
+  position: fixed; top: 3.25rem; width: 11.5rem;
+  right: calc(50% + 22rem + 2rem);
+  max-height: calc(100vh - 6rem); overflow-y: auto;
+  font-size: 0.82rem;
+}
+.rail-filter {
+  width: 100%; padding: 0.2rem 0 0.35rem; margin-bottom: 0.7rem;
+  font: inherit; font-size: 0.82rem; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 1px solid var(--faint);
+  border-radius: 0; appearance: none; -webkit-appearance: none;
+}
+.rail-filter::placeholder { color: var(--muted); }
+.rail-filter:focus { outline: none; border-bottom-color: var(--accent); }
+.rail-filter::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.tag-rail ul { list-style: none; margin: 0; padding: 0; }
+.tag-rail li { margin: 0 0 0.1rem; }
+.tag-rail a {
+  display: flex; align-items: baseline; gap: 0.5rem;
+  padding: 0.12rem 0; color: var(--muted);
+}
+.tag-rail a:hover { color: var(--ink); }
+.tag-rail a.on { color: var(--accent); font-weight: 500; }
+.rail-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-count { margin-left: auto; font-size: 0.72rem; opacity: 0.65; }
+.rail-empty { color: var(--muted); padding: 0.12rem 0; }
+.rail-clear {
+  display: inline-block; margin-top: 0.7rem; color: var(--muted);
+  border-bottom: 1px solid var(--faint); padding-bottom: 1px;
+}
+.rail-clear:hover { color: var(--ink); border-bottom-color: var(--accent); }
+
+@media (max-width: 1120px) {
+  .tag-rail { display: none; }
+}
+
 /* the feed */
 ul.links { list-style: none; margin: 0; padding: 0; }
 ul.links li {
@@ -286,6 +327,23 @@ ul.links li:hover .row-actions button.flag.on,
 .tag-option:hover { background: var(--chip); }
 .tag-option.create { color: var(--accent); }
 .tag-empty { font-size: 0.78rem; color: var(--muted); padding: 0.3rem 0.55rem; }
+
+/* a deleted row waits here a moment, greyed, in case you didn't mean it */
+.undo-strip {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.78rem; color: var(--muted);
+}
+.undo-strip button {
+  border: 0; background: none; padding: 0 0 1px; cursor: pointer;
+  font: inherit; font-size: 0.78rem; color: var(--ink);
+  border-bottom: 1px solid var(--accent);
+}
+.undo-strip button:hover { color: var(--accent); }
+ul.links li:has(.undo-strip) .favicon,
+ul.links li:has(.undo-strip) .quote,
+ul.links li:has(.undo-strip) .mynote,
+ul.links li:has(.undo-strip) .tag { opacity: 0.35; }
+ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: line-through; }
 
 /* while the panel is open it owns the quote — don't show it twice */
 .meta:has(.edit-panel) ~ .quote,

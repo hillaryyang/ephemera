@@ -19,7 +19,7 @@ export default async function AddPage({ searchParams }) {
         initialUrl={url}
         initialTitle={title}
         initialNote={note}
-        allTags={await allTags()}
+        allTags={(await allTags()).map((t) => t.tag)}
       />
     </>
   );
