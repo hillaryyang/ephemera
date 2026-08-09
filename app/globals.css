@@ -270,15 +270,25 @@ ul.links li:hover .tag-plus,
   caret-color: var(--accent); outline: none;
 }
 .tag-add-input:focus { background: var(--highlight-soft); }
-/* the rest of your vocabulary, waiting — outlined, not filled, until taken */
-.tag-suggest {
-  font: inherit; font-size: 0.75rem; cursor: pointer;
-  background: none; border: 1px dashed var(--faint);
-  padding: calc(0.12rem - 1px) calc(0.6rem - 1px);
+/* the dropdown under the field: your tags, best match on top */
+.tag-add { position: relative; display: inline-flex; }
+.tag-drop {
+  position: absolute; top: calc(100% + 0.35rem); left: 0; z-index: 40;
+  display: flex; flex-direction: column; min-width: 8.5rem;
+  padding: 0.25rem; background: var(--bg);
+  border: 1px solid var(--faint); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
-.tag-suggest:hover {
-  border-color: var(--accent-soft); border-style: solid;
-  background: var(--highlight-soft); color: var(--ink);
+.tag-drop button {
+  display: flex; align-items: baseline; gap: 0.6rem;
+  border: 0; background: none; cursor: pointer; text-align: left;
+  font: inherit; font-size: 0.78rem; color: var(--ink);
+  padding: 0.3rem 0.55rem; border-radius: 5px; white-space: nowrap;
+}
+.tag-drop button.hi { background: var(--highlight-soft); }
+.tag-drop em {
+  font-style: normal; margin-left: auto;
+  font-size: 0.68rem; color: var(--muted);
 }
 
 /* row actions — invisible until you hover the row, except when they're on */
@@ -363,7 +373,7 @@ ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: li
    the highlight's removal, a second click to be sure. */
 .annotations {
   margin: 0.45rem 0 0;
-  display: flex; flex-direction: column; gap: 0.4rem;
+  display: flex; flex-direction: column; gap: 0.65rem;
 }
 .quote-line { display: flex; align-items: flex-start; gap: 0.5rem; }
 .quote {

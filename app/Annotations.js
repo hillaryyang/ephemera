@@ -62,6 +62,9 @@ export default function Annotations({ items }) {
                 role="button"
                 tabIndex={0}
                 title={openId === a.id ? undefined : a.note ? 'your note is under this' : 'add a note'}
+                /* second click closes: keep the input's blur from firing
+                   first, or it closes-and-reopens in a flicker */
+                onMouseDown={(e) => openId === a.id && e.preventDefault()}
                 onClick={() => toggle(a)}
                 onKeyDown={(e) => e.key === 'Enter' && toggle(a)}
               >

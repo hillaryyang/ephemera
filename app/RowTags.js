@@ -4,14 +4,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 /** The row's tag chips, edited right there in the line: + opens a small
-   field with the archive's existing tags waiting beside it — click one,
-   or type and Enter. The chip lands the moment you act; the network
-   catches up behind it. While the field is open each chip shows its ×.
-   Escape or clicking away puts everything back. */
+   field with a dropdown of the archive's tags under it, best match on
+   top — Enter takes the top one, arrows move, typing something new
+   makes it. The chip lands the moment you act; the network catches up
+   behind it. While the field is open each chip shows its ×. Escape or
+   clicking away puts everything back. */
 export default function RowTags({ id, tags, shelf, active = '', options = [] }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
+  const [hi, setHi] = useState(0);
+  const [navigated, setNavigated] = useState(false);
   const [list, setList] = useState(() => (tags ?? '').split(',').filter(Boolean));
   const queue = useRef(Promise.resolve());
   const pending = useRef(0);
@@ -53,12 +56,26 @@ export default function RowTags({ id, tags, shelf, active = '', options = [] }) 
   function add(tag) {
     if (tag && !list.includes(tag)) commit([...list, tag]);
     setDraft('');
+    setHi(0);
+    setNavigated(false);
   }
 
+  /* The dropdown: tags you haven't used on this link, the ones starting
+     with what you've typed first, then the ones merely containing it —
+     and at the bottom, the words themselves if they'd be a new tag. */
   const needle = draft.trim().toLowerCase();
-  const suggestions = editing
-    ? options.filter((t) => !list.includes(t) && t.includes(needle)).slice(0, 5)
-    : [];
+  const pool = options.filter((t) => !list.includes(t));
+  const starts = pool.filter((t) => t.startsWith(needle));
+  const rows = [
+    ...starts,
+    ...pool.filter((t) => !t.startsWith(needle) && t.includes(needle)),
+  ]
+    .slice(0, 6)
+    .map((t) => ({ t, isNew: false }));
+  if (needle && !pool.includes(needle) && !list.includes(needle)) {
+    rows.push({ t: needle, isNew: true });
+  }
+  const at = Math.min(hi, Math.max(rows.length - 1, 0));
 
   return (
     <>
@@ -83,39 +100,62 @@ export default function RowTags({ id, tags, shelf, active = '', options = [] }) 
         )
       )}
       {editing ? (
-        <>
+        <span className="tag-add">
           <input
             className="tag-add-input"
             autoFocus
             value={draft}
             size={Math.max(draft.length, 5)}
             aria-label="new tag"
-            onChange={(e) => setDraft(e.target.value)}
+            role="combobox"
+            aria-expanded={rows.length > 0}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setHi(0);
+              setNavigated(false);
+            }}
             onBlur={() => setEditing(false)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 setDraft('');
                 setEditing(false);
               }
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                setNavigated(true);
+                setHi(
+                  e.key === 'ArrowDown'
+                    ? Math.min(at + 1, rows.length - 1)
+                    : Math.max(at - 1, 0)
+                );
+              }
               if (e.key === 'Enter') {
-                const t = draft.trim().toLowerCase();
-                if (!t) return setEditing(false);
-                add(t);
+                if (!needle && !navigated) return setEditing(false);
+                if (rows[at]) add(rows[at].t);
+                else add(needle);
               }
             }}
           />
-          {suggestions.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className="tag tag-suggest"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => add(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </>
+          {rows.length > 0 && (
+            <span className="tag-drop" role="listbox">
+              {rows.map((row, i) => (
+                <button
+                  key={row.t}
+                  type="button"
+                  role="option"
+                  aria-selected={i === at}
+                  className={i === at ? 'hi' : undefined}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseEnter={() => setHi(i)}
+                  onClick={() => add(row.t)}
+                >
+                  {row.t}
+                  {row.isNew && <em>new</em>}
+                </button>
+              ))}
+            </span>
+          )}
+        </span>
       ) : (
         <button type="button" className="tag-plus" title="tag this" onClick={() => setEditing(true)}>
           +

@@ -101,10 +101,11 @@ There is no edit menu — everything is edited where it lives:
 - **Hover a row** for its three marks: **★** favorite, **▮** to read (click it
   again to take it off the shelf), and delete (click twice; the row lingers
   a moment offering undo).
-- **Tags** sit in the row. Hover shows a **+**: click it and your existing
-  tags line up beside the field, most-used first — click one, or type and
-  Enter. Either way the chip is on before the network is. While the field is
-  open each chip carries an **×** to take it off. Click a chip any other
+- **Tags** sit in the row. Hover shows a **+**: click it and a small
+  dropdown of your tags opens under the field, best match on top — a few
+  letters and Enter takes it, arrows move the choice, and words that match
+  nothing become a new tag. Either way the chip is on before the network
+  is. While the field is open each chip carries an **×** to take it off. Click a chip any other
   time to filter by it; click the filtering tag once more — chip or rail —
   and it lets go. Tags are subjects only; imported links inherited their
   Chrome folder name as a starting tag, and reading-status folders
