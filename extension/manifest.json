@@ -16,12 +16,12 @@
   ],
   "commands": {
     "save-page": {
-      "suggested_key": { "default": "Alt+S" },
-      "description": "Save the current page"
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "Command+Shift+S" },
+      "description": "Save this page to Ephemera"
     },
     "save-to-read": {
-      "suggested_key": { "default": "Alt+R" },
-      "description": "Save the current page to “To read”"
+      "suggested_key": { "default": "Ctrl+Shift+E", "mac": "Command+Shift+E" },
+      "description": "Save this page to “To read”"
     }
   },
   "action": { "default_title": "Save to Ephemera" }

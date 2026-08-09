@@ -47,8 +47,10 @@ Then, anywhere on the web (while the archive is running):
 - **Click the toolbar button** to save the current page.
 - **Right-click** → "Save to Ephemera" or "Save to 'To read'". On a link it
   saves the link; on selected text it saves the page with that quote.
-- **Alt+S** saves the page; **Alt+R** saves it to "To read"
-  (customize at `chrome://extensions/shortcuts`).
+- **⌘⇧S** saves the page; **⌘⇧E** saves it to "To read"
+  (Ctrl+Shift on Windows/Linux; rebind at `chrome://extensions/shortcuts`).
+  If a shortcut does nothing, open that page — Chrome silently leaves a
+  suggested key unassigned when something else already claims it.
 
 Saving the same page again appends the new highlight under the old one.
 
