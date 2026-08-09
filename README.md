@@ -77,6 +77,15 @@ On the feed itself:
 
 The title comes from the page, so a bare url is enough.
 
+## Tidying tags
+
+Hover a tag in the rail:
+
+- **✎** renames it everywhere at once. If the new name already exists, the two
+  merge instead of doubling up.
+- **×** retires it — one more click confirms, and it comes off every link. The
+  links stay; only the label goes.
+
 ## Organizing
 
 - **Shelves:** Saved (everything), Favorites, To read.
