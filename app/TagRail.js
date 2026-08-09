@@ -1,11 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 /** The tag list that sits in the left margin: every subject in the
-   archive, with how many links wear it, filterable by typing. */
+   archive, filterable by typing. Hovering a tag offers to retire it —
+   two clicks, and it comes off every link that wears it. The links
+   themselves are never touched. */
 export default function TagRail({ tags, active = '', shelf = '' }) {
+  const router = useRouter();
   const [filter, setFilter] = useState('');
+  const [armed, setArmed] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const needle = filter.trim().toLowerCase();
   const shown = needle ? tags.filter((t) => t.includes(needle)) : tags;
@@ -16,6 +24,25 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
     if (shelf) params.set('shelf', shelf);
     const s = params.toString();
     return s ? `/?${s}` : '/';
+  }
+
+  /** `to` renames the tag; leaving it out retires the tag altogether. */
+  async function edit(tag, to = null) {
+    setBusy(true);
+    try {
+      await fetch('/api/tag', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(to ? { tag, to } : { tag }),
+      });
+      setArmed(null);
+      setEditing(null);
+      // Standing on the tag that just changed? Follow it, or step back.
+      if (tag === active) window.location.href = href(to ? to.trim().toLowerCase() : '');
+      else router.refresh();
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!tags.length) return null;
@@ -32,10 +59,61 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
       />
       <ul>
         {shown.map((tag) => (
-          <li key={tag}>
-            <a className={tag === active ? 'tag on' : 'tag'} href={href(tag)}>
-              {tag}
-            </a>
+          <li
+            key={tag}
+            className={[tag === active && 'on', armed === tag && 'armed']
+              .filter(Boolean)
+              .join(' ')}
+            onMouseLeave={() => armed === tag && setArmed(null)}
+          >
+            {editing === tag ? (
+              <input
+                className="tag-rename"
+                autoFocus
+                value={draft}
+                size={Math.max(draft.length, 4)}
+                disabled={busy}
+                aria-label={`rename ${tag}`}
+                onChange={(e) => setDraft(e.target.value)}
+                onBlur={() => setEditing(null)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') edit(tag, draft);
+                  if (e.key === 'Escape') setEditing(null);
+                }}
+              />
+            ) : armed === tag ? (
+              <button
+                type="button"
+                className="tag-confirm"
+                disabled={busy}
+                onClick={() => edit(tag)}
+              >
+                retire {tag}?
+              </button>
+            ) : (
+              <>
+                <a href={href(tag)}>{tag}</a>
+                <button
+                  type="button"
+                  className="tag-x"
+                  title={`rename “${tag}” everywhere`}
+                  onClick={() => {
+                    setDraft(tag);
+                    setEditing(tag);
+                  }}
+                >
+                  ✎
+                </button>
+                <button
+                  type="button"
+                  className="tag-x"
+                  title={`take “${tag}” off every link`}
+                  onClick={() => setArmed(tag)}
+                >
+                  ×
+                </button>
+              </>
+            )}
           </li>
         ))}
         {!shown.length && <li className="rail-empty">no tag like that</li>}

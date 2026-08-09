@@ -144,9 +144,42 @@ a { color: inherit; text-decoration: none; }
   list-style: none; margin: 0; padding: 0;
   display: flex; flex-wrap: wrap; gap: 0.3rem;
 }
-.tag-rail li { margin: 0; }
-.tag-rail a.tag { display: inline-block; }
-.tag-rail a.tag.on { background: var(--highlight); color: var(--ink); }
+/* the chip itself — the shape a tag wears on a row */
+.tag-rail li {
+  margin: 0; display: inline-flex; align-items: center;
+  background: var(--chip); border-radius: 999px;
+  font-size: 0.75rem; color: #7d7d78;
+}
+.tag-rail li:hover { background: var(--highlight-soft); color: var(--ink); }
+.tag-rail li.on { background: var(--highlight); color: var(--ink); }
+.tag-rail li a { padding: 0.12rem 0.6rem; color: inherit; }
+.tag-rail li:hover a { padding-right: 0.15rem; }
+
+/* rename and retire only show up when you're already pointing at the tag */
+.tag-rail .tag-x {
+  display: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.72rem; line-height: 1; color: var(--muted);
+  padding: 0.1rem 0.2rem 0.16rem;
+}
+.tag-rail .tag-x:last-child { padding-right: 0.5rem; font-size: 0.8rem; }
+.tag-rail li:hover .tag-x { display: inline-block; }
+.tag-rail .tag-x:hover { color: var(--accent); }
+.tag-rename {
+  border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 0.75rem; color: var(--ink);
+  padding: 0.12rem 0.6rem; min-width: 3rem;
+  caret-color: var(--accent);
+}
+.tag-rail li.armed { background: var(--accent); }
+.tag-confirm {
+  border: 0; background: none; cursor: pointer; color: #fff;
+  font: inherit; font-size: 0.75rem; padding: 0.12rem 0.6rem;
+}
+.tag-confirm:disabled { opacity: 0.6; cursor: default; }
+@media (hover: none) {
+  .tag-rail .tag-x { display: inline-block; }
+}
+
 .rail-empty { color: var(--muted); font-size: 0.78rem; }
 .rail-clear {
   display: inline-block; margin-top: 0.75rem; color: var(--muted);
