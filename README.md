@@ -54,6 +54,11 @@ Then, anywhere on the web (while the archive is running):
 
 Saving the same page again appends the new highlight under the old one.
 
+The toolbar button, the shortcuts and the right-click menu all need to read
+the current tab's address, which Chrome only hands over with the `activeTab`
+permission — and only at the moment you invoke the extension. Without it every
+save outside the archive's own domain fails before it reaches the network.
+
 **When a save fails,** the toolbar icon shows a red `!` — hover it and the
 tooltip says why (no key, archive unreachable, or a page Chrome won't let
 extensions read, like `chrome://` tabs and the new-tab page). For the full

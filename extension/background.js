@@ -18,7 +18,7 @@ if (!configured) {
 // Why a save didn't happen, in words the badge tooltip can use.
 const WHY = {
   ok: 'Saved to Ephemera',
-  'not-a-page': "Chrome won't let extensions read this kind of page",
+  'not-a-page': "Chrome won't let extensions read this page — chrome:// tabs, the new-tab page and the Web Store are off limits",
   unauthorized: 'The archive rejected this key — check KEY in config.js',
   unreachable: `Couldn't reach ${API} — is it up, and is it in host_permissions?`,
   error: 'The archive answered with an error',
@@ -47,6 +47,7 @@ async function save({ url, title, quote = null, to_read = 0 }) {
 
 /** A tick or a bang on the toolbar icon, and the reason on hover. */
 function report(tabId, result) {
+  if (tabId == null) return;
   const ok = result === 'ok';
   chrome.action.setBadgeBackgroundColor({ tabId, color: ok ? '#171717' : '#b04a4a' });
   chrome.action.setBadgeText({ tabId, text: ok ? '✓' : '!' });
@@ -65,16 +66,31 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
+// Chrome hides a tab's url and title from an extension that has no business
+// reading them. The "activeTab" permission hands them over for the tab you're
+// looking at, but only the moment you ask — a click, a shortcut, a menu pick.
+// Until then the tab we're handed is blank, so ask again if it looks empty.
+async function readable(tab) {
+  if (tab?.url) return tab;
+  const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return active ?? tab;
+}
+
 // Clicking the toolbar button saves the current page.
-chrome.action.onClicked.addListener(async (tab) => {
-  report(tab.id, await save({ url: tab.url, title: tab.title }));
+chrome.action.onClicked.addListener(async (clicked) => {
+  const tab = await readable(clicked);
+  report(tab?.id ?? clicked.id, await save({ url: tab?.url, title: tab?.title }));
 });
 
 // Keyboard shortcuts (see chrome://extensions/shortcuts to customize).
-chrome.commands.onCommand.addListener(async (command, tab) => {
-  if (command === 'save-page') report(tab.id, await save({ url: tab.url, title: tab.title }));
-  if (command === 'save-to-read')
-    report(tab.id, await save({ url: tab.url, title: tab.title, to_read: 1 }));
+chrome.commands.onCommand.addListener(async (command, pressed) => {
+  const tab = await readable(pressed);
+  const result = await save({
+    url: tab?.url,
+    title: tab?.title,
+    to_read: command === 'save-to-read' ? 1 : 0,
+  });
+  report(tab?.id ?? pressed?.id, result);
 });
 
 // Right-click: on the page, on a link, or on selected text.
