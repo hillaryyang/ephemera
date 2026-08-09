@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 /** The tag list that sits in the left margin: every subject in the
-   archive, filterable by typing. Renaming and retiring live behind an
-   "edit" switch rather than on hover — controls that appear under the
-   cursor make the chip grow and shove its neighbours out of reach. The
-   links themselves are never touched, only their labels. */
+   archive, filterable by typing. Click a tag to filter; click it again
+   to let go. Renaming and retiring live behind an "edit" switch rather
+   than on hover — controls that appear under the cursor make the chip
+   grow and shove its neighbours out of reach. The links themselves are
+   never touched, only their labels. */
 export default function TagRail({ tags, active = '', shelf = '' }) {
   const router = useRouter();
   const [filter, setFilter] = useState('');
@@ -129,17 +130,17 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
                 </button>
               </>
             ) : (
-              <a href={href(tag)}>{tag}</a>
+              <a
+                href={href(tag === active ? '' : tag)}
+                title={tag === active ? 'back to everything' : undefined}
+              >
+                {tag}
+              </a>
             )}
           </li>
         ))}
         {!shown.length && <li className="rail-empty">no tag like that</li>}
       </ul>
-      {active && (
-        <a className="rail-clear" href={href('')}>
-          all links
-        </a>
-      )}
     </aside>
   );
 }

@@ -138,7 +138,7 @@ export default async function Feed({ searchParams }) {
                 </div>
                 <div className="meta">
                   <span title={exactDate(link.saved_at)}>{timeAgo(link.saved_at)}</span>
-                  <RowTags id={link.id} tags={link.tags} shelf={shelf} />
+                  <RowTags id={link.id} tags={link.tags} shelf={shelf} active={tag} options={tagOptions} />
                   {link.status === 'dead' && <span className="dead">gone</span>}
                   <LinkActions id={link.id} favorite={link.favorite} toRead={link.to_read} />
                 </div>

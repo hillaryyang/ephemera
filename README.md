@@ -57,9 +57,10 @@ Then, anywhere on the web (while the archive is running):
 Every highlight is its own line in the feed, in its own quotation marks —
 grab two passages from the same page and you get two. Grabbing the exact
 same passage twice doesn't double it. A highlight with a note under it wears
-a dotted underline; click any highlight and the space under it opens — the
-note, editable in place (Enter keeps it, emptying it takes it away), and the
-highlight's removal (click twice).
+a dotted underline; click any highlight and the space under it opens for
+your note, editable in place (Enter keeps it, emptying it takes it away).
+Removing the highlight itself is the small × at the end of its line — a
+second click to be sure.
 
 The toolbar button, the shortcuts and the right-click menu all need to read
 the current tab's address, which Chrome only hands over with the `activeTab`
@@ -100,14 +101,18 @@ There is no edit menu — everything is edited where it lives:
 - **Hover a row** for its three marks: **★** favorite, **▮** to read (click it
   again to take it off the shelf), and delete (click twice; the row lingers
   a moment offering undo).
-- **Tags** sit in the row. Hover shows a **+**: click it, type, Enter — on.
-  While the field is open each chip carries an **×** to take it off. Click a
-  chip any other time to filter by it. Tags are subjects only; imported links
-  inherited their Chrome folder name as a starting tag, and reading-status
-  folders ("to read", "要看的") became the To read shelf, not tags.
-- **Highlights** open when clicked — the note beneath is yours to edit in
-  place. Highlights themselves are the page's words: a bad grab is removed
-  (**remove**, then confirm), not rewritten.
+- **Tags** sit in the row. Hover shows a **+**: click it and your existing
+  tags line up beside the field, most-used first — click one, or type and
+  Enter. Either way the chip is on before the network is. While the field is
+  open each chip carries an **×** to take it off. Click a chip any other
+  time to filter by it; click the filtering tag once more — chip or rail —
+  and it lets go. Tags are subjects only; imported links inherited their
+  Chrome folder name as a starting tag, and reading-status folders
+  ("to read", "要看的") became the To read shelf, not tags.
+- **Highlights** open when clicked — the space under the quote is for your
+  note alone. Highlights themselves are the page's words: a bad grab is
+  removed, not rewritten — the **×** at the end of its line, then a click
+  to confirm.
 
 ## The colour
 
@@ -172,7 +177,7 @@ DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… npm run enrich
 
 ```
 app/page.js            the feed (shelves, search, pagination)
-app/Annotations.js     highlights on a row — click one to note or remove it
+app/Annotations.js     highlights on a row — a note under each, an × at the end
 app/RowTags.js         tag chips on a row, with + to add and × to take off
 app/LinkActions.js     the ★ / to read / delete marks on each row
 app/Favicon.js         site icons, with a monogram when a site has none

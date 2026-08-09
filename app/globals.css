@@ -192,12 +192,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 .rail-empty { color: var(--muted); font-size: 0.78rem; }
-.rail-clear {
-  display: inline-block; margin-top: 0.75rem; color: var(--muted);
-  font-size: 0.78rem;
-  border-bottom: 1px solid var(--faint); padding-bottom: 1px;
-}
-.rail-clear:hover { color: var(--ink); border-bottom-color: var(--accent); }
 
 /* no margin to live in — come inside and sit above the feed */
 @media (max-width: 1120px) {
@@ -249,8 +243,9 @@ a.domain:hover { color: var(--ink); }
 a.tag:hover { background: var(--highlight-soft); color: var(--ink); }
 .dead { color: var(--accent); }
 
-/* tagging happens in the line: + opens a small field, Enter commits,
-   and while it's open each chip carries its × */
+/* tagging happens in the line: + opens a small field — type and Enter,
+   or click one of the existing tags waiting beside it — and while the
+   field is open each chip carries its × */
 .tag-plus {
   border: 0; background: none; cursor: pointer;
   font: inherit; font-size: 0.9rem; line-height: 1; color: var(--muted);
@@ -275,6 +270,16 @@ ul.links li:hover .tag-plus,
   caret-color: var(--accent); outline: none;
 }
 .tag-add-input:focus { background: var(--highlight-soft); }
+/* the rest of your vocabulary, waiting — outlined, not filled, until taken */
+.tag-suggest {
+  font: inherit; font-size: 0.75rem; cursor: pointer;
+  background: none; border: 1px dashed var(--faint);
+  padding: calc(0.12rem - 1px) calc(0.6rem - 1px);
+}
+.tag-suggest:hover {
+  border-color: var(--accent-soft); border-style: solid;
+  background: var(--highlight-soft); color: var(--ink);
+}
 
 /* row actions — invisible until you hover the row, except when they're on */
 .row-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 0.15rem; }
@@ -354,13 +359,15 @@ ul.links li:has(.undo-strip) .tag { opacity: 0.35; }
 ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: line-through; }
 
 /* the site's words — one marker line per highlight. Click one and the
-   space under it opens: your note on it, and the highlight's removal. */
+   space under it opens for your note; the × at the end of the line is
+   the highlight's removal, a second click to be sure. */
 .annotations {
   margin: 0.45rem 0 0;
   display: flex; flex-direction: column; gap: 0.4rem;
 }
+.quote-line { display: flex; align-items: flex-start; gap: 0.5rem; }
 .quote {
-  margin: 0; font-size: 0.9rem; line-height: 1.75;
+  margin: 0; font-size: 0.9rem; line-height: 1.75; min-width: 0;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -390,16 +397,24 @@ ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: li
   border-bottom: 1px solid var(--faint); caret-color: var(--accent);
 }
 .ann-note-input:focus { outline: none; border-bottom-color: var(--accent); }
-.ann-remove {
+.quote-x {
   flex: none; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: 0.78rem; color: var(--muted); padding: 0 0 1px;
+  font: inherit; font-size: 0.85rem; line-height: 1; color: var(--muted);
+  padding: 0 0.1rem; margin-top: 0.35rem;
+  opacity: 0; transition: opacity 0.12s;
 }
-.ann-remove:hover { color: var(--accent); }
-.ann-remove.armed {
-  color: #fff; background: var(--accent);
-  border-radius: 4px; padding: 2px 8px;
+.annotation:hover .quote-x,
+.quote-x:focus-visible { opacity: 1; }
+.quote-x:hover { color: var(--accent); }
+.quote-x.armed {
+  opacity: 1; color: #fff; background: var(--accent);
+  border-radius: 4px; padding: 2px 8px; font-size: 0.78rem;
+  margin-top: 0.28rem;
 }
-.ann-remove:disabled { opacity: 0.5; cursor: default; }
+.quote-x:disabled { opacity: 0.5; cursor: default; }
+@media (hover: none) {
+  .quote-x { opacity: 0.55; }
+}
 
 .empty { color: var(--muted); padding: 2rem 0; }
 
