@@ -331,6 +331,22 @@ ul.links li:hover .row-actions button.flag.on,
 .tag-option.create { color: var(--accent); }
 .tag-empty { font-size: 0.78rem; color: var(--muted); padding: 0.3rem 0.55rem; }
 
+/* press a, or paste a link — one line, right where the new row lands */
+.quick-add {
+  display: flex; align-items: baseline; gap: 0.75rem;
+  margin: 0 0 1.5rem; padding-bottom: 0.1rem;
+  border-bottom: 1px solid var(--accent-soft);
+}
+.quick-add input {
+  flex: 1; min-width: 0; padding: 0.35rem 0;
+  font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: transparent; border: 0; border-radius: 0;
+  caret-color: var(--accent);
+}
+.quick-add input::placeholder { color: var(--muted); }
+.quick-add input:focus { outline: none; }
+.quick-status { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+
 /* a deleted row waits here a moment, greyed, in case you didn't mean it */
 .undo-strip {
   margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem;

@@ -3,6 +3,7 @@ import { SITE_NAME } from '../lib/config.js';
 import LinkActions from './LinkActions.js';
 import ThemePicker from './ThemePicker.js';
 import TagRail from './TagRail.js';
+import QuickAdd from './QuickAdd.js';
 import Again from './Again.js';
 
 export const dynamic = 'force-dynamic';
@@ -73,7 +74,9 @@ export default async function Feed({ searchParams }) {
         </h1>
         <nav className="masthead-links">
           <a href="/?random=1">random</a>
-          <a href="/add">add</a>
+          <a href="/add" title="or press a — or just paste a link">
+            add
+          </a>
           <ThemePicker />
         </nav>
       </header>
@@ -105,6 +108,7 @@ export default async function Feed({ searchParams }) {
           </form>
 
           <TagRail tags={tagOptions} active={tag} shelf={shelf} />
+          <QuickAdd />
         </>
       )}
 

@@ -59,6 +59,17 @@ story, open `chrome://extensions`, click **service worker** on the Ephemera
 card, and read the console. After editing anything in `extension/`, hit ↻ on
 that card — a stale service worker is the usual reason a fix doesn't take.
 
+## Adding without the form
+
+On the feed itself:
+
+- **Paste a link** anywhere on the page (not in a box) and it saves straight
+  away — the fastest way in.
+- **Press `a`** for a one-line url box above the feed; enter saves, esc closes.
+- **Press `/`** to jump to the search box.
+
+The title comes from the page, so a bare url is enough.
+
 ## Organizing
 
 - **Shelves:** Saved (everything), Favorites, To read.
