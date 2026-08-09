@@ -8,11 +8,12 @@ import { TrashIcon, CloseIcon, BookmarkIcon } from './icons.js';
 /** How long a deleted row lingers, greyed out, offering to come back. */
 const UNDO_SECONDS = 8;
 
-export default function LinkActions({ id, favorite, toRead, note, quote, tags, allTags }) {
+export default function LinkActions({ id, favorite, toRead, note, annotations, tags, allTags }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [thoughts, setThoughts] = useState('');
-  const [quoteText, setQuoteText] = useState('');
+  const [annList, setAnnList] = useState([]);
+  const [annArmed, setAnnArmed] = useState(null);
   const [tagList, setTagList] = useState([]);
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,9 +64,17 @@ export default function LinkActions({ id, favorite, toRead, note, quote, tags, a
 
   function openEditor() {
     setThoughts(note ?? '');
-    setQuoteText(quote ?? '');
+    setAnnList((annotations ?? []).map((a) => ({ ...a })));
+    setAnnArmed(null);
     setTagList((tags ?? '').split(',').filter(Boolean));
     setEditing(true);
+  }
+
+  /** A highlight comes off right away — the panel stays open. */
+  async function removeAnn(annId) {
+    setAnnArmed(null);
+    setAnnList((now) => now.filter((a) => a.id !== annId));
+    await post('/api/annotation', { id: annId, remove: true }, { refresh: false });
   }
 
   return (
@@ -132,17 +141,44 @@ export default function LinkActions({ id, favorite, toRead, note, quote, tags, a
             <CloseIcon />
           </button>
 
-          {/* the highlight came from the page — editable, and emptying it
-             removes it entirely. Your own notes live in the field below. */}
-          {quote ? (
-            <textarea
-              className="panel-quote"
-              aria-label="highlight from the page"
-              value={quoteText}
-              onChange={(e) => setQuoteText(e.target.value)}
-              rows={1}
-            />
-          ) : null}
+          {/* the highlights came from the page, so they aren't editable here —
+             a bad grab is removed, not rewritten. The line under each one is
+             yours: a note on that highlight alone. */}
+          {annList.length > 0 && (
+            <div className="panel-anns">
+              {annList.map((a) => (
+                <div className="panel-ann" key={a.id}>
+                  <div
+                    className="panel-ann-head"
+                    onMouseLeave={() => annArmed === a.id && setAnnArmed(null)}
+                  >
+                    <span className="panel-ann-quote">
+                      <mark>“{a.quote}”</mark>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className={annArmed === a.id ? 'ann-x armed' : 'ann-x'}
+                      title="remove this highlight"
+                      onClick={() => (annArmed === a.id ? removeAnn(a.id) : setAnnArmed(a.id))}
+                    >
+                      {annArmed === a.id ? 'remove?' : '×'}
+                    </button>
+                  </div>
+                  <input
+                    className="ann-note-input"
+                    aria-label="your note on this highlight"
+                    value={a.note ?? ''}
+                    onChange={(e) =>
+                      setAnnList((now) =>
+                        now.map((x) => (x.id === a.id ? { ...x, note: e.target.value } : x))
+                      )
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
           <textarea
             className="thoughts"
@@ -161,9 +197,13 @@ export default function LinkActions({ id, favorite, toRead, note, quote, tags, a
               className="done"
               disabled={busy}
               onClick={async () => {
-                const body = { id, note: thoughts, tags: tagList.join(',') };
-                if (quote) body.quote = quoteText;
-                await post('/api/update', body);
+                const before = new Map((annotations ?? []).map((a) => [a.id, a.note ?? '']));
+                for (const a of annList) {
+                  if ((a.note ?? '') !== before.get(a.id)) {
+                    await post('/api/annotation', { id: a.id, note: a.note }, { refresh: false });
+                  }
+                }
+                await post('/api/update', { id, note: thoughts, tags: tagList.join(',') });
                 setEditing(false);
               }}
             >

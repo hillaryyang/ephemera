@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ephemera",
-  "version": "0.3",
+  "version": "0.4",
   "description": "Save pages and highlights to your archive.",
   "background": { "service_worker": "background.js" },
   "permissions": ["activeTab", "contextMenus"],

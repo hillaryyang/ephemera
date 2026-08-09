@@ -39,5 +39,7 @@ export async function POST(request) {
     checked_at: new Date().toISOString(),
   });
 
-  return Response.json({ ok: true, link });
+  // The extension's pill wants the new highlight's id so a note can
+  // be hung on it right there on the page.
+  return Response.json({ ok: true, link, annotationId: link.annotationId ?? null });
 }

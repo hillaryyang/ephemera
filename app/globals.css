@@ -291,15 +291,35 @@ ul.links li:hover .row-actions button.flag.on,
 .mark.close { position: absolute; top: 0; right: 0; }
 .mark.close:hover { color: var(--ink); }
 
-/* the highlight, editable in place — still wearing its marker */
-.panel-quote {
-  display: block; width: 100%; max-width: 88%;
-  border: 0; margin: 0; padding: 0.15rem 0.4rem;
-  background: var(--highlight-soft); border-radius: 3px;
-  font: inherit; font-size: 0.88rem; line-height: 1.6; color: var(--ink);
-  resize: none; field-sizing: content; min-height: 1.4rem;
+/* each highlight, one clipped line still in its marker; the faint
+   underline beneath is a field — your note on that highlight alone */
+.panel-anns { display: flex; flex-direction: column; gap: 0.5rem; max-width: 88%; }
+.panel-ann-head { display: flex; align-items: baseline; gap: 0.3rem; }
+.panel-ann-quote {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.85rem; line-height: 1.7;
 }
-.panel-quote:focus { outline: none; background: var(--highlight); }
+.panel-ann-quote mark {
+  background: var(--highlight-soft); color: inherit;
+  padding: 0.1em 0.3em; border-radius: 3px;
+}
+.ann-x {
+  flex: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.85rem; line-height: 1; color: #c8c8c4;
+  padding: 0 0.2rem;
+}
+.ann-x:hover { color: var(--accent); }
+.ann-x.armed {
+  color: #fff; background: var(--accent);
+  border-radius: 4px; padding: 2px 8px; font-size: 0.75rem;
+}
+.ann-note-input {
+  display: block; width: calc(100% - 0.3rem); margin: 0.15rem 0 0 0.3rem;
+  border: 0; padding: 0 0 2px; background: transparent;
+  font: inherit; font-size: 0.85rem; color: var(--ink);
+  border-bottom: 1px solid var(--faint); caret-color: var(--accent);
+}
+.ann-note-input:focus { outline: none; border-bottom-color: var(--accent); }
 
 .thoughts {
   display: block; width: 100%; max-width: 88%;
@@ -349,7 +369,7 @@ ul.links li:hover .row-actions button.flag.on,
 .done:hover { color: var(--accent); }
 .edit-panel button:disabled, .form button:disabled { opacity: 0.5; cursor: default; }
 
-/* the tag dropdown (shared by panel + add form) */
+/* the panel's tag dropdown */
 .add-tag-wrap { position: relative; display: inline-block; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 40; }
 .tag-menu {
@@ -403,18 +423,22 @@ ul.links li:hover .row-actions button.flag.on,
 }
 .undo-strip button:hover { color: var(--accent); }
 ul.links li:has(.undo-strip) .favicon,
-ul.links li:has(.undo-strip) .quote,
+ul.links li:has(.undo-strip) .annotations,
 ul.links li:has(.undo-strip) .mynote,
 ul.links li:has(.undo-strip) .tag { opacity: 0.35; }
 ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: line-through; }
 
-/* while the panel is open it owns the quote — don't show it twice */
-.meta:has(.edit-panel) ~ .quote,
+/* while the panel is open it owns the highlights — don't show them twice */
+.meta:has(.edit-panel) ~ .annotations,
 .meta:has(.edit-panel) ~ .mynote { display: none; }
 
-/* the site's words — marker-yellow, clipped to a few lines */
+/* the site's words — one marker line per highlight */
+.annotations {
+  margin: 0.45rem 0 0;
+  display: flex; flex-direction: column; gap: 0.4rem;
+}
 .quote {
-  margin: 0.45rem 0 0; font-size: 0.9rem; line-height: 1.75;
+  margin: 0; font-size: 0.9rem; line-height: 1.75;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -422,6 +446,18 @@ ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: li
   background: var(--highlight); color: inherit;
   padding: 0.12em 0.3em; border-radius: 3px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+/* a dotted underline means your own note is folded under this highlight */
+.quote.has-note mark {
+  cursor: pointer;
+  text-decoration: underline dotted 1px var(--accent);
+  text-underline-offset: 3px;
+}
+.quote.has-note mark:hover { text-decoration-style: solid; }
+.ann-note {
+  margin: 0.15rem 0 0.1rem 0.3rem; padding-left: 0.8rem;
+  border-left: 2px solid var(--accent-soft);
+  font-size: 0.88rem; line-height: 1.6;
 }
 
 /* your words — a margin note against a quiet rule */
@@ -445,44 +481,23 @@ ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: li
 .pager span:last-child { text-align: right; }
 .pager-where { color: var(--muted); font-size: 0.8rem; text-align: center; }
 
-/* random view */
-.random-foot { justify-content: flex-end; margin-top: 1.75rem; }
-.again {
-  border: 0; background: none; padding: 0 0 1px; cursor: pointer;
-  font: inherit; font-size: 0.9rem; font-weight: 500; color: var(--ink);
-  border-bottom: 2px solid var(--highlight);
-}
-.again:hover { border-bottom-color: var(--accent); }
-
-/* add page */
+/* unlock — one field, nothing else */
 .form { display: flex; flex-direction: column; gap: 1.1rem; margin-top: 2.25rem; }
 .form label {
   display: block; font-size: 0.8rem; font-weight: 500;
   color: var(--muted); margin-bottom: 0.35rem;
 }
-.form input[type='url'], .form input[type='password'], .form textarea {
+.form input[type='password'] {
   width: 100%; padding: 0.8rem 1rem; font: inherit; font-size: 0.95rem;
   background: var(--chip); color: var(--ink);
   border: 0; border-radius: 12px;
 }
-.form input:focus, .form textarea:focus { outline: 2px solid #e6e2d8; }
-.form textarea { min-height: 5.5rem; resize: vertical; }
+.form input:focus { outline: 2px solid #e6e2d8; }
 .form-foot {
   display: flex; align-items: baseline; justify-content: flex-end;
   gap: 1.4rem; margin-top: 0.4rem;
 }
-.flag-toggle {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  border: 0; background: none; padding: 0; cursor: pointer;
-  font: inherit; font-size: 0.85rem; color: var(--muted);
-}
-.flag-toggle:hover { color: var(--ink); }
-.flag-toggle.on { color: var(--accent); }
 .form-foot .done { font-size: 0.95rem; }
-.result { font-size: 0.9rem; color: var(--muted); margin-top: 1.25rem; }
-.result a { color: var(--accent); }
-
-/* unlock — one field, nothing else */
 .form.unlock { max-width: 20rem; gap: 0.7rem; }
 .form.unlock .form-foot { margin-top: 0; }
 .unlock-note { color: var(--muted); font-size: 0.85rem; margin: 2.25rem 0 0; }

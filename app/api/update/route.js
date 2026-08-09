@@ -23,7 +23,6 @@ export async function POST(request) {
   if ('favorite' in body) fields.favorite = body.favorite;
   if ('to_read' in body) fields.to_read = body.to_read;
   if ('note' in body) fields.note = body.note;
-  if ('quote' in body) fields.quote = body.quote;
   if ('tags' in body) fields.tags = body.tags;
   await updateLink(id, fields);
 

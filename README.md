@@ -43,16 +43,21 @@ pulling new extension code.)
 Then, anywhere on the web (while the archive is running):
 
 - **Select text → a small "Save to Ephemera" pill appears → click it.** The
-  page is saved and your selection becomes its yellow-marked quote.
+  page is saved and your selection becomes a marker-yellow highlight. The
+  pill then turns into a one-line **add a note?** field — Enter tucks your
+  words under that highlight, Escape (or clicking away) skips it.
 - **Click the toolbar button** to save the current page.
 - **Right-click** → "Save to Ephemera" or "Save to 'To read'". On a link it
-  saves the link; on selected text it saves the page with that quote.
+  saves the link; on selected text it saves the page with that highlight.
 - **⌘⇧S** saves the page; **⌘⇧E** saves it to "To read"
   (Ctrl+Shift on Windows/Linux; rebind at `chrome://extensions/shortcuts`).
   If a shortcut does nothing, open that page — Chrome silently leaves a
   suggested key unassigned when something else already claims it.
 
-Saving the same page again appends the new highlight under the old one.
+Every highlight is its own line in the feed, in its own quotation marks —
+grab two passages from the same page and you get two. Grabbing the exact
+same passage twice doesn't double it. A highlight with a note under it wears
+a dotted underline; click it and the note unfolds.
 
 The toolbar button, the shortcuts and the right-click menu all need to read
 the current tab's address, which Chrome only hands over with the `activeTab`
@@ -66,9 +71,7 @@ story, open `chrome://extensions`, click **service worker** on the Ephemera
 card, and read the console. After editing anything in `extension/`, hit ↻ on
 that card — a stale service worker is the usual reason a fix doesn't take.
 
-## Adding without the form
-
-On the feed itself:
+## Adding from the feed
 
 - **Paste a link** anywhere on the page (not in a box) and it saves straight
   away — the fastest way in.
@@ -79,9 +82,10 @@ The title comes from the page, so a bare url is enough.
 
 ## Tidying tags
 
-Hover a tag in the rail:
+Click **edit** beside the tag filter and every chip shows its controls at
+once (**done** puts them away):
 
-- **✎** renames it everywhere at once. If the new name already exists, the two
+- **✎** renames a tag everywhere. If the new name already exists, the two
   merge instead of doubling up.
 - **×** retires it — one more click confirms, and it comes off every link. The
   links stay; only the label goes.
@@ -91,12 +95,13 @@ Hover a tag in the rail:
 - **Shelves:** Saved (everything), Favorites, To read.
 - **Hover a row** for its three controls: **★** favorite, **▮** to read (click it
   again to take it off the shelf), and **edit**.
-- **edit** opens the margin note — thoughts (rendered as highlights in the feed),
-  tags, and delete (click twice). Nothing in there that a single click can do.
+- **edit** opens the margin note — your thoughts on the link, a note line under
+  each highlight, tags, and delete (click twice). Highlights aren't editable
+  there: they're the page's words, so a bad grab is removed (**×**, then
+  confirm), not rewritten.
 - **Tags** are subjects only, typed by hand; click one to filter. Imported links
   inherited their Chrome folder name as a starting tag. Reading-status folders
   ("to read", "要看的") became the To read shelf, not tags.
-- **random** in the masthead resurfaces one old thing at a time.
 
 ## The colour
 
@@ -160,13 +165,14 @@ DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… npm run enrich
 ## What's where
 
 ```
-app/page.js            the feed (shelves, months, pagination, random)
+app/page.js            the feed (shelves, search, pagination)
+app/Annotations.js     highlights on a row, and the notes folded under them
 app/LinkActions.js     the ★ / to read / edit controls on each row
 app/ThemePicker.js     the colour dot in the masthead
 app/TagRail.js         the searchable tag list in the left margin
-app/add/               the add form
 app/api/save/route.js  POST a url -> fetch its title -> store it
 app/api/update/        favorite / to-read / note / tag edits
+app/api/annotation/    a note on one highlight, or the highlight's removal
 app/unlock/            where a locked archive asks for its key
 app/globals.css        every color and font decision, in one file
 lib/db.js              all database access — local file or hosted, same code

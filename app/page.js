@@ -1,10 +1,10 @@
-import { listLinks, countLinks, allTags, randomLink } from '../lib/db.js';
+import { listLinks, countLinks, allTags } from '../lib/db.js';
 import { SITE_NAME } from '../lib/config.js';
 import LinkActions from './LinkActions.js';
 import ThemePicker from './ThemePicker.js';
 import TagRail from './TagRail.js';
 import QuickAdd from './QuickAdd.js';
-import Again from './Again.js';
+import Annotations from './Annotations.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,14 +55,11 @@ function href({ q = '', tag = '', shelf = '', page = 1 } = {}) {
 }
 
 export default async function Feed({ searchParams }) {
-  const { q = '', tag = '', shelf = '', page: pageParam = '1', random = '' } = await searchParams;
+  const { q = '', tag = '', shelf = '', page: pageParam = '1' } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
 
-  // "random" is its own quiet view: one old thing, nothing else on the page.
-  const matching = random ? 1 : await countLinks({ q, tag, shelf });
-  const links = random
-    ? [await randomLink()].filter(Boolean)
-    : await listLinks({ q, tag, shelf, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
+  const matching = await countLinks({ q, tag, shelf });
+  const links = await listLinks({ q, tag, shelf, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE });
   const lastPage = Math.max(1, Math.ceil(matching / PAGE_SIZE));
   const tagOptions = await allTags();
 
@@ -73,46 +70,38 @@ export default async function Feed({ searchParams }) {
           <a href="/">{SITE_NAME}</a>
         </h1>
         <nav className="masthead-links">
-          <a href="/?random=1">random</a>
-          <a href="/add" title="or press a — or just paste a link">
-            add
-          </a>
           <ThemePicker />
         </nav>
       </header>
 
-      {!random && (
-        <>
-          <nav className="tabs">
-            {SHELVES.map((s) => (
-              <a
-                key={s.key}
-                className={shelf === s.key ? 'active' : ''}
-                href={href({ q, tag, shelf: s.key })}
-              >
-                {s.label}
-              </a>
-            ))}
-          </nav>
+      <nav className="tabs">
+        {SHELVES.map((s) => (
+          <a
+            key={s.key}
+            className={shelf === s.key ? 'active' : ''}
+            href={href({ q, tag, shelf: s.key })}
+          >
+            {s.label}
+          </a>
+        ))}
+      </nav>
 
-          <form className="search" action="/">
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder="Search the archive…"
-              aria-label="Search the archive"
-            />
-            {shelf && <input type="hidden" name="shelf" value={shelf} />}
-            {tag && <input type="hidden" name="tag" value={tag} />}
-          </form>
+      <form className="search" action="/">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="Search the archive…"
+          aria-label="Search the archive"
+        />
+        {shelf && <input type="hidden" name="shelf" value={shelf} />}
+        {tag && <input type="hidden" name="tag" value={tag} />}
+      </form>
 
-          <TagRail tags={tagOptions} active={tag} shelf={shelf} />
-          <QuickAdd />
-        </>
-      )}
+      <TagRail tags={tagOptions} active={tag} shelf={shelf} />
+      <QuickAdd />
 
-      {!random && (q || tag) && (
+      {(q || tag) && (
         <p className="filterline">
           {matching} link{matching === 1 ? '' : 's'}
           {q && <> matching “{q}”</>}
@@ -176,17 +165,13 @@ export default async function Feed({ searchParams }) {
                     favorite={link.favorite}
                     toRead={link.to_read}
                     note={link.note}
-                    quote={link.quote}
+                    annotations={link.annotations}
                     tags={link.tags}
                     allTags={tagOptions}
                   />
                 </div>
-                {/* the site's words, marker-yellow, at most a few lines */}
-                {link.quote ? (
-                  <p className="quote">
-                    <mark>{link.quote.split(/\s*\n+\s*/).join('   ')}</mark>
-                  </p>
-                ) : null}
+                {/* the site's words — one marker line per highlight */}
+                <Annotations items={link.annotations} />
                 {/* your words, a margin note */}
                 {link.note ? (
                   <div className="mynote">
@@ -201,13 +186,7 @@ export default async function Feed({ searchParams }) {
         </ul>
       )}
 
-      {random && links.length > 0 && (
-        <nav className="pager random-foot">
-          <Again />
-        </nav>
-      )}
-
-      {!random && (page > 1 || page < lastPage) && (
+      {(page > 1 || page < lastPage) && (
         <nav className="pager">
           <span>{page > 1 && <a href={href({ q, tag, shelf, page: page - 1 })}>← back</a>}</span>
           <span className="pager-where">

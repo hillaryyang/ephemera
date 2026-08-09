@@ -13,7 +13,7 @@ function writing(el) {
 }
 
 /**
- * Two faster ways in than the add form:
+ * The ways in, besides the extension:
  *   a        opens a one-line url box right above the feed
  *   ⌘V       pasting a link anywhere on the page saves it outright
  *   /        jumps to the search box
