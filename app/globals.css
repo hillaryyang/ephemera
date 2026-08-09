@@ -220,7 +220,12 @@ ul.links li:last-child { border-bottom: 0; }
   width: 18px; height: 18px; border-radius: 4px;
   flex: none; margin-top: 4px;
 }
-.favicon-blank { display: inline-block; background: var(--chip); }
+/* a site with no icon of its own gets its initial, not the globe */
+.favicon-letter {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--chip); color: #7d7d78;
+  font-size: 10px; font-weight: 600; line-height: 1;
+}
 .entry { min-width: 0; flex: 1; }
 
 .title { font-size: 0.98rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
@@ -243,6 +248,33 @@ a.domain:hover { color: var(--ink); }
 }
 a.tag:hover { background: var(--highlight-soft); color: var(--ink); }
 .dead { color: var(--accent); }
+
+/* tagging happens in the line: + opens a small field, Enter commits,
+   and while it's open each chip carries its × */
+.tag-plus {
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.9rem; line-height: 1; color: var(--muted);
+  padding: 0 0.15rem; opacity: 0; transition: opacity 0.12s;
+}
+ul.links li:hover .tag-plus,
+.tag-plus:focus-visible { opacity: 1; }
+.tag-plus:hover { color: var(--accent); }
+@media (hover: none) {
+  .tag-plus { opacity: 0.55; }
+}
+.tag .tag-off {
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.72rem; line-height: 1; color: var(--muted);
+  padding: 0 0 0 0.35rem; margin-right: -0.2rem;
+}
+.tag .tag-off:hover { color: var(--accent); }
+.tag-add-input {
+  border: 0; background: var(--chip); border-radius: 999px;
+  font: inherit; font-size: 0.75rem; color: var(--ink);
+  padding: 0.12rem 0.6rem; min-width: 3.5rem;
+  caret-color: var(--accent); outline: none;
+}
+.tag-add-input:focus { background: var(--highlight-soft); }
 
 /* row actions — invisible until you hover the row, except when they're on */
 .row-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 0.15rem; }
@@ -270,86 +302,6 @@ ul.links li:hover .row-actions button.flag.on,
   .row-actions button { opacity: 0.55; }
 }
 
-/* ── the edit panel: a margin note ──────────────────────────────────
-   No box. One accent rule, thoughts written straight on the page,
-   close in the corner, trash + done at the foot. Star and to-read
-   are row actions — they never come in here. */
-.edit-panel {
-  position: relative; width: 100%;
-  margin: 0.4rem 0 0.15rem;
-  border-left: 2px solid var(--accent-soft);
-  padding: 0.1rem 0 0.15rem 0.8rem;
-  display: flex; flex-direction: column; gap: 0.3rem;
-}
-
-.mark {
-  display: inline-grid; place-items: center;
-  width: 20px; height: 20px;
-  border: 0; background: none; color: #c8c8c4;
-  cursor: pointer; border-radius: 5px;
-}
-.mark.close { position: absolute; top: 0; right: 0; }
-.mark.close:hover { color: var(--ink); }
-
-/* each highlight, one clipped line still in its marker; the faint
-   underline beneath is a field — your note on that highlight alone */
-.panel-anns { display: flex; flex-direction: column; gap: 0.5rem; max-width: 88%; }
-.panel-ann-head { display: flex; align-items: baseline; gap: 0.3rem; }
-.panel-ann-quote {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 0.85rem; line-height: 1.7;
-}
-.panel-ann-quote mark {
-  background: var(--highlight-soft); color: inherit;
-  padding: 0.1em 0.3em; border-radius: 3px;
-}
-.ann-x {
-  flex: none; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: 0.85rem; line-height: 1; color: #c8c8c4;
-  padding: 0 0.2rem;
-}
-.ann-x:hover { color: var(--accent); }
-.ann-x.armed {
-  color: #fff; background: var(--accent);
-  border-radius: 4px; padding: 2px 8px; font-size: 0.75rem;
-}
-.ann-note-input {
-  display: block; width: calc(100% - 0.3rem); margin: 0.15rem 0 0 0.3rem;
-  border: 0; padding: 0 0 2px; background: transparent;
-  font: inherit; font-size: 0.85rem; color: var(--ink);
-  border-bottom: 1px solid var(--faint); caret-color: var(--accent);
-}
-.ann-note-input:focus { outline: none; border-bottom-color: var(--accent); }
-
-.thoughts {
-  display: block; width: 100%; max-width: 88%;
-  border: 0; background: transparent; padding: 0; margin: 0;
-  font: inherit; font-size: 0.9rem; line-height: 1.6; color: var(--ink);
-  resize: none; field-sizing: content; min-height: 1.45rem;
-  caret-color: var(--accent);
-}
-.thoughts:focus { outline: none; }
-
-/* tags as dotted-underlined words */
-.tagline {
-  display: flex; flex-wrap: wrap; align-items: baseline;
-  column-gap: 0.9rem; row-gap: 0.3rem;
-  font-size: 0.8rem;
-}
-.word-tag {
-  border: 0; background: none; padding: 0 0 1px; font: inherit;
-  font-size: 0.8rem; color: #6f6f6a; cursor: pointer;
-  border-bottom: 1px dotted #b9b7b1;
-}
-.word-tag:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.add-tag {
-  border: 0; background: none; padding: 0 0 1px; font: inherit;
-  font-size: 0.8rem; color: var(--muted); cursor: pointer;
-  border-bottom: 1px dashed #c9c7c0;
-}
-.add-tag:hover { color: var(--accent); border-bottom-color: var(--accent); }
-
-.panel-foot { display: flex; align-items: baseline; justify-content: flex-end; }
 /* the trash rides with the row actions; first click arms it */
 .trash {
   display: inline-flex; align-items: center; gap: 0.35rem;
@@ -367,33 +319,7 @@ ul.links li:hover .row-actions button.flag.on,
   border-bottom: 2px solid var(--accent);
 }
 .done:hover { color: var(--accent); }
-.edit-panel button:disabled, .form button:disabled { opacity: 0.5; cursor: default; }
-
-/* the panel's tag dropdown */
-.add-tag-wrap { position: relative; display: inline-block; }
-.menu-backdrop { position: fixed; inset: 0; z-index: 40; }
-.tag-menu {
-  position: absolute; top: calc(100% + 8px); left: 0; z-index: 50;
-  display: flex; flex-direction: column; gap: 2px;
-  min-width: 12rem; max-height: 13rem; overflow-y: auto;
-  background: var(--bg); border: 1px solid var(--faint); border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
-  padding: 0.35rem;
-}
-.tag-menu input {
-  border: 0; background: var(--chip); border-radius: 6px;
-  padding: 0.4rem 0.6rem; font: inherit; font-size: 0.82rem;
-  margin-bottom: 0.2rem;
-}
-.tag-menu input:focus { outline: 2px solid #e6e2d8; }
-.tag-option {
-  text-align: left; border: 0; background: none;
-  font: inherit; font-size: 0.82rem; color: var(--ink);
-  padding: 0.35rem 0.55rem; border-radius: 6px; cursor: pointer;
-}
-.tag-option:hover { background: var(--chip); }
-.tag-option.create { color: var(--accent); }
-.tag-empty { font-size: 0.78rem; color: var(--muted); padding: 0.3rem 0.55rem; }
+.form button:disabled { opacity: 0.5; cursor: default; }
 
 /* press a, or paste a link — one line, right where the new row lands */
 .quick-add {
@@ -424,15 +350,11 @@ ul.links li:hover .row-actions button.flag.on,
 .undo-strip button:hover { color: var(--accent); }
 ul.links li:has(.undo-strip) .favicon,
 ul.links li:has(.undo-strip) .annotations,
-ul.links li:has(.undo-strip) .mynote,
 ul.links li:has(.undo-strip) .tag { opacity: 0.35; }
 ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: line-through; }
 
-/* while the panel is open it owns the highlights — don't show them twice */
-.meta:has(.edit-panel) ~ .annotations,
-.meta:has(.edit-panel) ~ .mynote { display: none; }
-
-/* the site's words — one marker line per highlight */
+/* the site's words — one marker line per highlight. Click one and the
+   space under it opens: your note on it, and the highlight's removal. */
 .annotations {
   margin: 0.45rem 0 0;
   display: flex; flex-direction: column; gap: 0.4rem;
@@ -443,30 +365,41 @@ ul.links li:has(.undo-strip) .title a { color: var(--muted); text-decoration: li
   overflow: hidden;
 }
 .quote mark {
-  background: var(--highlight); color: inherit;
+  background: var(--highlight); color: inherit; cursor: pointer;
   padding: 0.12em 0.3em; border-radius: 3px;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-/* a dotted underline means your own note is folded under this highlight */
+/* a dotted underline means your own words live under this highlight;
+   on the others it only appears as the hover invitation */
+.quote mark:hover {
+  text-decoration: underline dotted 1px var(--accent-soft);
+  text-underline-offset: 3px;
+}
 .quote.has-note mark {
-  cursor: pointer;
   text-decoration: underline dotted 1px var(--accent);
   text-underline-offset: 3px;
 }
-.quote.has-note mark:hover { text-decoration-style: solid; }
-.ann-note {
-  margin: 0.15rem 0 0.1rem 0.3rem; padding-left: 0.8rem;
-  border-left: 2px solid var(--accent-soft);
-  font-size: 0.88rem; line-height: 1.6;
-}
-
-/* your words — a margin note against a quiet rule */
-.mynote {
-  margin: 0.5rem 0 0; padding-left: 0.8rem;
+.ann-editor {
+  display: flex; align-items: baseline; gap: 0.75rem;
+  margin: 0.2rem 0 0.1rem 0.3rem; padding-left: 0.8rem;
   border-left: 2px solid var(--accent-soft);
 }
-.mynote p { margin: 0; font-size: 0.9rem; line-height: 1.6; }
-.mynote p + p { margin-top: 0.4rem; }
+.ann-note-input {
+  flex: 1; min-width: 0; border: 0; padding: 0 0 2px;
+  background: transparent; font: inherit; font-size: 0.88rem; color: var(--ink);
+  border-bottom: 1px solid var(--faint); caret-color: var(--accent);
+}
+.ann-note-input:focus { outline: none; border-bottom-color: var(--accent); }
+.ann-remove {
+  flex: none; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.78rem; color: var(--muted); padding: 0 0 1px;
+}
+.ann-remove:hover { color: var(--accent); }
+.ann-remove.armed {
+  color: #fff; background: var(--accent);
+  border-radius: 4px; padding: 2px 8px;
+}
+.ann-remove:disabled { opacity: 0.5; cursor: default; }
 
 .empty { color: var(--muted); padding: 2rem 0; }
 

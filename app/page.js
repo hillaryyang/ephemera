@@ -1,6 +1,8 @@
 import { listLinks, countLinks, allTags } from '../lib/db.js';
 import { SITE_NAME } from '../lib/config.js';
+import Favicon from './Favicon.js';
 import LinkActions from './LinkActions.js';
+import RowTags from './RowTags.js';
 import ThemePicker from './ThemePicker.js';
 import TagRail from './TagRail.js';
 import QuickAdd from './QuickAdd.js';
@@ -38,10 +40,6 @@ function exactDate(iso) {
     day: 'numeric',
     year: 'numeric',
   });
-}
-
-function faviconUrl(site) {
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=64`;
 }
 
 function href({ q = '', tag = '', shelf = '', page = 1 } = {}) {
@@ -123,18 +121,7 @@ export default async function Feed({ searchParams }) {
         <ul className="links">
           {links.map((link) => (
             <li key={link.id}>
-              {link.site ? (
-                <img
-                  className="favicon"
-                  src={faviconUrl(link.site)}
-                  alt=""
-                  width="18"
-                  height="18"
-                  loading="lazy"
-                />
-              ) : (
-                <span className="favicon favicon-blank" />
-              )}
+              <Favicon site={link.site} />
               <div className="entry">
                 <div className="title">
                   <a href={link.url} target="_blank" rel="noreferrer">
@@ -151,35 +138,12 @@ export default async function Feed({ searchParams }) {
                 </div>
                 <div className="meta">
                   <span title={exactDate(link.saved_at)}>{timeAgo(link.saved_at)}</span>
-                  {(link.tags ?? '')
-                    .split(',')
-                    .filter(Boolean)
-                    .map((t) => (
-                      <a key={t} className="tag" href={href({ tag: t, shelf })}>
-                        {t}
-                      </a>
-                    ))}
+                  <RowTags id={link.id} tags={link.tags} shelf={shelf} />
                   {link.status === 'dead' && <span className="dead">gone</span>}
-                  <LinkActions
-                    id={link.id}
-                    favorite={link.favorite}
-                    toRead={link.to_read}
-                    note={link.note}
-                    annotations={link.annotations}
-                    tags={link.tags}
-                    allTags={tagOptions}
-                  />
+                  <LinkActions id={link.id} favorite={link.favorite} toRead={link.to_read} />
                 </div>
                 {/* the site's words — one marker line per highlight */}
                 <Annotations items={link.annotations} />
-                {/* your words, a margin note */}
-                {link.note ? (
-                  <div className="mynote">
-                    {link.note.split(/\n{2,}/).map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
-                  </div>
-                ) : null}
               </div>
             </li>
           ))}

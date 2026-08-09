@@ -57,7 +57,9 @@ Then, anywhere on the web (while the archive is running):
 Every highlight is its own line in the feed, in its own quotation marks —
 grab two passages from the same page and you get two. Grabbing the exact
 same passage twice doesn't double it. A highlight with a note under it wears
-a dotted underline; click it and the note unfolds.
+a dotted underline; click any highlight and the space under it opens — the
+note, editable in place (Enter keeps it, emptying it takes it away), and the
+highlight's removal (click twice).
 
 The toolbar button, the shortcuts and the right-click menu all need to read
 the current tab's address, which Chrome only hands over with the `activeTab`
@@ -92,16 +94,20 @@ once (**done** puts them away):
 
 ## Organizing
 
+There is no edit menu — everything is edited where it lives:
+
 - **Shelves:** Saved (everything), Favorites, To read.
-- **Hover a row** for its three controls: **★** favorite, **▮** to read (click it
-  again to take it off the shelf), and **edit**.
-- **edit** opens the margin note — your thoughts on the link, a note line under
-  each highlight, tags, and delete (click twice). Highlights aren't editable
-  there: they're the page's words, so a bad grab is removed (**×**, then
-  confirm), not rewritten.
-- **Tags** are subjects only, typed by hand; click one to filter. Imported links
-  inherited their Chrome folder name as a starting tag. Reading-status folders
-  ("to read", "要看的") became the To read shelf, not tags.
+- **Hover a row** for its three marks: **★** favorite, **▮** to read (click it
+  again to take it off the shelf), and delete (click twice; the row lingers
+  a moment offering undo).
+- **Tags** sit in the row. Hover shows a **+**: click it, type, Enter — on.
+  While the field is open each chip carries an **×** to take it off. Click a
+  chip any other time to filter by it. Tags are subjects only; imported links
+  inherited their Chrome folder name as a starting tag, and reading-status
+  folders ("to read", "要看的") became the To read shelf, not tags.
+- **Highlights** open when clicked — the note beneath is yours to edit in
+  place. Highlights themselves are the page's words: a bad grab is removed
+  (**remove**, then confirm), not rewritten.
 
 ## The colour
 
@@ -166,12 +172,14 @@ DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… npm run enrich
 
 ```
 app/page.js            the feed (shelves, search, pagination)
-app/Annotations.js     highlights on a row, and the notes folded under them
-app/LinkActions.js     the ★ / to read / edit controls on each row
+app/Annotations.js     highlights on a row — click one to note or remove it
+app/RowTags.js         tag chips on a row, with + to add and × to take off
+app/LinkActions.js     the ★ / to read / delete marks on each row
+app/Favicon.js         site icons, with a monogram when a site has none
 app/ThemePicker.js     the colour dot in the masthead
 app/TagRail.js         the searchable tag list in the left margin
 app/api/save/route.js  POST a url -> fetch its title -> store it
-app/api/update/        favorite / to-read / note / tag edits
+app/api/update/        favorite / to-read / tag edits
 app/api/annotation/    a note on one highlight, or the highlight's removal
 app/unlock/            where a locked archive asks for its key
 app/globals.css        every color and font decision, in one file
