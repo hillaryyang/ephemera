@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 /** The tag list that sits in the left margin: every subject in the
-   archive, filterable by typing. Hovering a tag offers to retire it —
-   two clicks, and it comes off every link that wears it. The links
-   themselves are never touched. */
+   archive, filterable by typing. Renaming and retiring live behind an
+   "edit" switch rather than on hover — controls that appear under the
+   cursor make the chip grow and shove its neighbours out of reach. The
+   links themselves are never touched, only their labels. */
 export default function TagRail({ tags, active = '', shelf = '' }) {
   const router = useRouter();
   const [filter, setFilter] = useState('');
+  const [managing, setManaging] = useState(false);
   const [armed, setArmed] = useState(null);
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState('');
@@ -48,15 +50,28 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
   if (!tags.length) return null;
 
   return (
-    <aside className="tag-rail">
-      <input
-        type="search"
-        className="rail-filter"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        placeholder="tags"
-        aria-label="filter tags"
-      />
+    <aside className={managing ? 'tag-rail managing' : 'tag-rail'}>
+      <div className="rail-head">
+        <input
+          type="search"
+          className="rail-filter"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="tags"
+          aria-label="filter tags"
+        />
+        <button
+          type="button"
+          className="rail-edit"
+          onClick={() => {
+            setManaging(!managing);
+            setArmed(null);
+            setEditing(null);
+          }}
+        >
+          {managing ? 'done' : 'edit'}
+        </button>
+      </div>
       <ul>
         {shown.map((tag) => (
           <li
@@ -90,9 +105,9 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
               >
                 retire {tag}?
               </button>
-            ) : (
+            ) : managing ? (
               <>
-                <a href={href(tag)}>{tag}</a>
+                <span className="tag-name">{tag}</span>
                 <button
                   type="button"
                   className="tag-x"
@@ -113,6 +128,8 @@ export default function TagRail({ tags, active = '', shelf = '' }) {
                   ×
                 </button>
               </>
+            ) : (
+              <a href={href(tag)}>{tag}</a>
             )}
           </li>
         ))}

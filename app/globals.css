@@ -152,18 +152,29 @@ a { color: inherit; text-decoration: none; }
 }
 .tag-rail li:hover { background: var(--highlight-soft); color: var(--ink); }
 .tag-rail li.on { background: var(--highlight); color: var(--ink); }
-.tag-rail li a { padding: 0.12rem 0.6rem; color: inherit; }
-.tag-rail li:hover a { padding-right: 0.15rem; }
+.tag-rail li a,
+.tag-rail li .tag-name { padding: 0.12rem 0.6rem; color: inherit; }
+.tag-rail li .tag-name { padding-right: 0.15rem; }
 
-/* rename and retire only show up when you're already pointing at the tag */
+/* rename and retire — only in edit mode, so nothing shifts under the
+   cursor while you're aiming at a tag */
 .tag-rail .tag-x {
-  display: none; border: 0; background: none; cursor: pointer;
+  border: 0; background: none; cursor: pointer;
   font: inherit; font-size: 0.72rem; line-height: 1; color: var(--muted);
   padding: 0.1rem 0.2rem 0.16rem;
 }
 .tag-rail .tag-x:last-child { padding-right: 0.5rem; font-size: 0.8rem; }
-.tag-rail li:hover .tag-x { display: inline-block; }
 .tag-rail .tag-x:hover { color: var(--accent); }
+
+.rail-head { display: flex; align-items: baseline; gap: 0.5rem; }
+.rail-head .rail-filter { margin-bottom: 0.7rem; }
+.rail-edit {
+  border: 0; background: none; padding: 0 0 1px; cursor: pointer;
+  font: inherit; font-size: 0.75rem; color: var(--muted);
+  border-bottom: 1px solid transparent;
+}
+.rail-edit:hover { color: var(--ink); }
+.tag-rail.managing .rail-edit { color: var(--accent); border-bottom-color: var(--accent); }
 .tag-rename {
   border: 0; background: transparent; outline: none;
   font: inherit; font-size: 0.75rem; color: var(--ink);
