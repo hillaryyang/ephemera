@@ -1,7 +1,6 @@
 # Ephemera
 
-A personal archive of things I read. Reverse-chronological, searchable, honest
-about which pages have died since I saved them.
+A personal archive of things I read, copied from Curius
 
 Rename it in [`lib/config.js`](lib/config.js).
 
